@@ -19,6 +19,12 @@
   "transcription_timeout_seconds": 14400,
   "supported_extensions": [".wav", ".mp3", ".m4a", ".aac", ".mp4", ".mov"],
 
+  "local_asr": {
+    "funasr_cpu_threads": 0,
+    "funasr_speaker_cpu_threads": 0,
+    "funasr_campplus_onnx_model": ""
+  },
+
   "executables": {
     "lark_cli": "lark-cli",
     "ffmpeg": "ffmpeg",

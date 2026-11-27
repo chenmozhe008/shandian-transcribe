@@ -11,6 +11,7 @@ import shutil
 import signal
 import subprocess
 import sys
+from functools import wraps
 from pathlib import Path
 from typing import Any
 
@@ -271,6 +272,80 @@ def render_text(segments: list[dict[str, Any]]) -> str:
     ) + "\n"
 
 
+def with_cpu_threads(inference, count: int):
+    """Set the PyTorch thread count just for one inference stage in this worker."""
+    import torch
+
+    @wraps(inference)
+    def run(*args, **kwargs):
+        previous = torch.get_num_threads()
+        torch.set_num_threads(count)
+        try:
+            return inference(*args, **kwargs)
+        finally:
+            torch.set_num_threads(previous)
+
+    return run
+
+
+def with_onnx_campplus(torch_forward, model_path: str, threads: int):
+    """Use the FP32 CAM++ export after checking it against the loaded checkpoint."""
+    import numpy as np
+    import onnxruntime as ort
+    import torch
+
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = threads
+    options.inter_op_num_threads = 1
+    session = ort.InferenceSession(model_path, sess_options=options, providers=["CPUExecutionProvider"])
+    active = True
+    checked = False
+
+    def run(features):
+        nonlocal active, checked
+        if not active:
+            return torch_forward(features)
+        try:
+            arrays = {"x": features.detach().contiguous().numpy()}
+            embedding = session.run(["embedding"], arrays)[0]
+            if embedding.shape != (features.shape[0], 192) or not np.isfinite(embedding).all():
+                raise ValueError("invalid CAM++ embedding")
+        except Exception as exc:  # Optional accelerator must not block transcription.
+            active = False
+            print(f"[funasr] CAM++ ONNX failed ({type(exc).__name__}); using PyTorch", file=sys.stderr)
+            return torch_forward(features)
+
+        if not checked:
+            baseline = torch_forward(features)
+            if not np.allclose(embedding, baseline.detach().numpy(), rtol=0.002, atol=0.0003):
+                active = False
+                print("[funasr] CAM++ ONNX checkpoint differs; using PyTorch", file=sys.stderr)
+                return baseline
+            checked = True
+            print("[funasr] CAM++ embeddings verified; using ONNX", file=sys.stderr)
+        return torch.from_numpy(embedding)
+
+    return run
+
+
+def configure_cpu_speaker(model, args: argparse.Namespace) -> None:
+    speaker = model.spk_model
+    if speaker is None or model.kwargs.get("device") != "cpu":
+        return
+
+    threads = args.speaker_cpu_threads
+    if args.campplus_onnx_model:
+        try:
+            forward = with_cpu_threads(speaker.forward, threads) if threads > 0 else speaker.forward
+            speaker.forward = with_onnx_campplus(forward, args.campplus_onnx_model, threads)
+            return
+        except Exception as exc:  # Missing dependency or weights can use the original speaker model.
+            print(f"[funasr] CAM++ ONNX unavailable ({type(exc).__name__}); using PyTorch", file=sys.stderr)
+
+    if threads > 0:
+        speaker.inference = with_cpu_threads(speaker.inference, threads)
+
+
 def official_sensevoice_segments(args: argparse.Namespace, audio_path: str) -> list[dict[str, Any]]:
     """Use current FunASR/SenseVoice integrated VAD + ASR + punctuation + speaker labels.
 
@@ -281,13 +356,17 @@ def official_sensevoice_segments(args: argparse.Namespace, audio_path: str) -> l
     """
     from funasr import AutoModel
 
+    model_kwargs = {"ncpu": args.cpu_threads} if args.cpu_threads > 0 else {}
     model = AutoModel(
         model=args.model,
         trust_remote_code=True,
         vad_model=args.vad_model,
         spk_model=args.speaker_model,
         disable_update=True,
+        **model_kwargs,
     )
+    if args.speaker_cpu_threads > 0 or args.campplus_onnx_model:
+        configure_cpu_speaker(model, args)
     result = model.generate(
         input=audio_path,
         language=args.language,
@@ -375,6 +454,9 @@ def main() -> int:
     parser.add_argument("--merge-length-s", type=int, default=15)
     parser.add_argument("--max-single-segment-time-ms", type=int, default=30000)
     parser.add_argument("--manual-diarization-timeout-seconds", type=int, default=600)
+    parser.add_argument("--cpu-threads", type=int, default=0, help="0 keeps FunASR's thread setting")
+    parser.add_argument("--speaker-cpu-threads", type=int, default=0, help="0 uses the runtime default")
+    parser.add_argument("--campplus-onnx-model", default="", help="Optional equivalent FP32 CAM++ export")
     args = parser.parse_args()
 
     try:
@@ -387,13 +469,6 @@ def main() -> int:
     output_dir = Path(args.output_dir).expanduser().resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    # 统一转 16k 单声道 wav，便于按 VAD 时间戳精确切片
-    wav_path = tempfile.mktemp(suffix=".wav")
-    subprocess.run(
-        [_resolve_ffmpeg(), "-y", "-i", audio_path, "-ar", "16000", "-ac", "1", wav_path],
-        **_subprocess_kwargs(check=True, capture_output=True),
-    )
-
     segments: list[dict[str, Any]] = []
     if args.speaker_strategy == "official":
         try:
@@ -401,12 +476,13 @@ def main() -> int:
         except Exception as exc:  # noqa: BLE001
             sys.stderr.write(f"[sensevoice] 官方说话人分离失败，回退手写聚类：{exc}\n")
     if not segments:
-        segments = manual_sensevoice_segments(args, audio_path, wav_path)
-
-    try:
-        Path(wav_path).unlink(missing_ok=True)
-    except OSError:
-        pass
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            wav_path = str(Path(tmp_dir) / "input.wav")
+            subprocess.run(
+                [_resolve_ffmpeg(), "-y", "-i", audio_path, "-ar", "16000", "-ac", "1", wav_path],
+                **_subprocess_kwargs(check=True, capture_output=True),
+            )
+            segments = manual_sensevoice_segments(args, audio_path, wav_path)
 
     payload = {
         "schema_version": 1,
