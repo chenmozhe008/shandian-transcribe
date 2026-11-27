@@ -14,9 +14,27 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import common  # noqa: E402
 import minutes  # noqa: E402
 import run  # noqa: E402
+import transcribe  # noqa: E402
 
 
 class RunTests(unittest.TestCase):
+    def test_funasr_starts_one_worker_with_optional_acceleration(self) -> None:
+        task = Path("task")
+        model = "models/campplus.onnx"
+        config = {"local_asr": {
+            "funasr_cpu_threads": 1,
+            "funasr_speaker_cpu_threads": 4,
+            "funasr_campplus_onnx_model": model,
+        }}
+        with patch.object(transcribe, "run_command") as command:
+            self.assertEqual(transcribe.run_funasr(task, task / "audio.wav", config), "funasr-sensevoice")
+
+        command.assert_called_once()
+        self.assertEqual(command.call_args.args[0][-6:], [
+            "--cpu-threads", "1", "--speaker-cpu-threads", "4",
+            "--campplus-onnx-model", str(transcribe.resolve_path(model)),
+        ])
+
     def test_dead_process_lock_is_cleared_immediately(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             lock = Path(tmp) / "run.lock"

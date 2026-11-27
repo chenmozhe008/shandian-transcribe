@@ -39,28 +39,27 @@ def audio_duration_seconds(audio_path: Path, config: dict[str, Any]) -> float | 
         return None
 
 
-def funasr_python(config: dict[str, Any]) -> str | None:
-    """装了 funasr 的 python 解释器。没配则用 python3 试探。
+def funasr_python(config: dict[str, Any]) -> str:
+    """选择 FunASR worker 的 Python 解释器，默认使用 python3。
     支持相对路径（相对项目根目录），如 README 推荐的 asr-venv/bin/python3。"""
     configured = str(config.get("executables", {}).get("funasr_python", "")).strip()
-    candidate = str(resolve_path(configured)) if configured else "python3"
-    try:
-        run_command([candidate, "-c", "import funasr"], timeout=60)
-        return candidate
-    except (RuntimeError, subprocess.SubprocessError, OSError):
-        return None
+    return str(resolve_path(configured)) if configured else "python3"
 
 
 def run_funasr(task_dir: Path, audio_path: Path, config: dict[str, Any]) -> str:
-    python = funasr_python(config)
-    if not python:
-        raise RuntimeError("funasr 未安装（pip install funasr modelscope）")
-    run_command([
-        python,
+    settings = config.get("local_asr") or {}
+    command = [
+        funasr_python(config),
         str(Path(__file__).with_name("transcribe_funasr.py")),
         "--audio", str(audio_path),
         "--output-dir", str(task_dir),
-    ], timeout=int(config.get("transcription_timeout_seconds", 14400)))
+        "--cpu-threads", str(int(settings.get("funasr_cpu_threads", 0))),
+        "--speaker-cpu-threads", str(int(settings.get("funasr_speaker_cpu_threads", 0))),
+    ]
+    model = str(settings.get("funasr_campplus_onnx_model") or "").strip()
+    if model:
+        command.extend(["--campplus-onnx-model", str(resolve_path(model))])
+    run_command(command, timeout=int(config.get("transcription_timeout_seconds", 14400)))
     return "funasr-sensevoice"
 
 

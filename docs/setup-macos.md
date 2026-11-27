@@ -30,6 +30,28 @@ python3.12 -m venv asr-venv
 
 首次转写会下载 SenseVoice、VAD、标点和说话人模型，耗时和磁盘占用明显高于后续运行。下载完成后模型会留在 ModelScope 本机缓存，后续任务直接复用；首次运行时请保持网络稳定，不要中途清理缓存目录。
 
+### 可选的 CPU 分人加速
+
+在 ASR 虚拟环境安装 ONNX Runtime，并从 [sherpa-onnx 的 CAM++ 模型发布页](https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models) 下载 `3dspeaker_speech_campplus_sv_zh-cn_16k-common.onnx`。
+
+```bash
+./asr-venv/bin/python -m pip install onnxruntime
+```
+
+在配置向导完成后，将以下字段合并到 `config.json`。示例中的模型路径相对于项目目录。
+
+```json
+{
+  "local_asr": {
+    "funasr_cpu_threads": 0,
+    "funasr_speaker_cpu_threads": 0,
+    "funasr_campplus_onnx_model": "models/3dspeaker_speech_campplus_sv_zh-cn_16k-common.onnx"
+  }
+}
+```
+
+线程数为 `0` 时使用运行库的默认设置。首批声纹会与 PyTorch 的结果核对，模型缺失、结果不匹配或推理失败时自动回退到 PyTorch。已有配置可以直接升级代码。
+
 ## 4. 授权飞书
 
 ```bash
