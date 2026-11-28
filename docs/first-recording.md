@@ -5,6 +5,12 @@ description: 手机录完上传，用 Mac 或 Windows 手动跑一遍，在电�
 permalink: /first-recording/
 ---
 
+<nav class="first-recording-nav" aria-label="首次录音导航">
+  <a href="https://chenmozhe008.github.io/shandian-transcribe/#快速安装">返回安装入口</a>
+  <a href="#3-在处理电脑手动跑一次">试跑命令</a>
+  <a href="#4-打开文字稿确认成功">去哪里看稿</a>
+</nav>
+
 # 处理第一条录音
 
 这一步用来确认手机上传、电脑转写和结果归档都已配置好。先按平台手册完成依赖安装、飞书授权和配置向导。
