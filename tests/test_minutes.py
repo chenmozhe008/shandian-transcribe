@@ -34,8 +34,8 @@ class MinutesTests(unittest.TestCase):
             cloud.assert_not_called()
             self.assertEqual(request.call_args.args[1], "/api/chat")
             self.assertIn("今天确认使用方案甲。", request.call_args.kwargs["data"]["messages"][0]["content"])
-            self.assertEqual(json.loads((task / "status.json").read_text())["status"], "minutes_ready")
-            notes = (task / "minutes.md").read_text()
+            self.assertEqual(json.loads((task / "status.json").read_text(encoding="utf-8"))["status"], "minutes_ready")
+            notes = (task / "minutes.md").read_text(encoding="utf-8")
             self.assertIn("方案评审纪要", notes)
             self.assertIn("本地 AI 生成的纪要草稿", notes)
 
