@@ -2,11 +2,13 @@
 
 # Shandian Transcribe
 
-**Local speech-to-text, speaker diarization, and automatic meeting notes.**
+**Free local transcription with automatic Feishu/Lark archiving.**
 
 Shandian Transcribe is an open-source recording workflow for macOS and Windows. Drop audio from a phone or computer into a Feishu/Lark Drive folder. The processing computer transcribes it locally, then saves the time-stamped transcript and optional notes to separate documents when Feishu/Lark output is configured.
 
 [Install on macOS](docs/setup-macos.md) · [Install on Windows 10/11](docs/setup-windows.md) · [View sample output](#sample-output) · [Project website](https://chenmozhe008.github.io/shandian-transcribe/)
+
+![Shandian Transcribe product poster showing free local transcription and optional API or local AI notes](docs/assets/shandian-transcribe-poster.jpg)
 
 [![CI](https://github.com/chenmozhe008/shandian-transcribe/actions/workflows/ci.yml/badge.svg)](https://github.com/chenmozhe008/shandian-transcribe/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
@@ -14,18 +16,20 @@ Shandian Transcribe is an open-source recording workflow for macOS and Windows. 
 
 [Sample meeting notes](examples/sample-minutes.md) · [Full transcript of the same example](examples/sample-transcript.txt)
 
-<a href="examples/sample-minutes.md"><img src="docs/assets/sample-minutes-preview.jpg" alt="Illustrative meeting notes with an outline and action items" width="720"></a>
+![The transcript and corresponding meeting notes from the same sample](docs/assets/shandian-output-preview.jpg)
 
 This illustrative sample shows the output format. Use notes to review the overview, chapters, decisions, and action items. Use the full transcript to find or verify a passage. With publishing and notifications enabled, Feishu/Lark delivers the document links in one message.
 
 ## Features
 
-- **Local transcription.** FunASR / SenseVoice produces time-stamped text with numbered speakers in the primary pipeline. Transcription needs no model API key and uses no Feishu Minutes transcription quota.
+- **Free local transcription.** FunASR / SenseVoice produces time-stamped text with numbered speakers in the primary pipeline. Only API-generated notes require a model API key.
 - **One folder for every device.** Upload from iPhone, Android, or a computer. The background task checks the inbox every three minutes by default.
 - **Three output modes.** Choose a transcript, a draft with local Ollama, or notes from DeepSeek or another compatible API. Ten templates cover meetings, interviews, courses, and other recording types. Custom Markdown prompts are supported.
 - **Recovery by stage.** Files remain in the inbox while the processing computer is offline. The workflow can resume, reuse completed transcripts, and retry failed notifications.
 
 Use it to review action items after a meeting, locate a quote from an interview, or find a lecture topic by chapter.
+
+![Upload to the Feishu/Lark inbox, transcribe on a computer, and publish the transcript and optional notes](docs/assets/shandian-workflow.jpg)
 
 ## Install and process a recording
 

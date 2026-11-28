@@ -48,7 +48,7 @@ FunASR 主流程使用 CAM++ 区分发言者，输出本次录音内的编号。
 
 ### 使用时有哪些费用？
 
-本地转写无需模型 API Key，也不消耗飞书妙记的转写分钟数。Ollama 需要下载模型并使用电脑资源。API 纪要按所选模型服务的价格计费。[用量与费用示例](https://chenmozhe008.github.io/shandian-transcribe/summary-benchmark/)
+电脑本地转写免费，无需模型 API Key。Ollama 需要下载模型并使用电脑资源。API 纪要按所选模型服务的价格计费。[用量与费用示例](https://chenmozhe008.github.io/shandian-transcribe/summary-benchmark/)
 
 ### 录音和文字会发到哪里？
 
