@@ -76,6 +76,7 @@ Manual guides:
 - [Windows 10/11](docs/setup-windows.md)
 - [Phone and desktop upload](docs/upload-from-phone.md)
 - [FAQ](docs/faq.md)
+- [Meeting notes benchmark and cost guide](docs/summary-benchmark.md)
 
 The setup guides use the current `master` source. Existing Git installations can update with `git pull --ff-only` and keep their local configuration. [Releases](https://github.com/chenmozhe008/shandian-transcribe/releases) contains versioned source snapshots.
 - [Project landing page](https://chenmozhe008.github.io/shandian-transcribe/)

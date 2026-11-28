@@ -6,6 +6,8 @@
 
 API 模式默认请求 `deepseek-flash`。可在 `config.json` 修改模型和接口地址，调用费用以所选模型和服务商为准。[DeepSeek 官方模型与价格](https://api-docs.deepseek.com/zh-cn/quick_start/pricing)
 
+可以先看 [20 分钟会议的纪要耗时与成本对照](summary-benchmark.md)，再决定使用 API 或本地模型。
+
 ## 申请步骤
 
 1. 打开 [DeepSeek 开放平台](https://platform.deepseek.com/)。

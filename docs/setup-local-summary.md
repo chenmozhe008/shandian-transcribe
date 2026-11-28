@@ -22,6 +22,8 @@ FunASR 负责听音频、识别文字并分配说话人。Ollama 读取已有文
 
 ## 实测速度和纪要质量
 
+要对照录音约 20 分钟时本地和 API 的等待时间，请看 [DeepSeek Flash 与 Ollama 纪要对照](https://chenmozhe008.github.io/shandian-transcribe/summary-benchmark/)。
+
 | Apple M2 实测 | 已观察到的结果 |
 | --- | --- |
 | 150 秒 AISHELL-4 中文多人会议 | 默认 SenseVoice 约 65 秒出逐字稿，已加载的 Qwen3 4B Instruct 另用约 47 秒出纪要草稿。 |
