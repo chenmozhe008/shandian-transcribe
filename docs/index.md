@@ -10,7 +10,7 @@ last_modified_at: 2026-11-28
 <div class="product-actions">
   <a href="#快速安装">Agent 帮你安装（推荐）</a>
   <a href="#手动安装">手动安装</a>
-  <a href="https://chenmozhe008.github.io/shandian-transcribe/first-recording/">处理第一条录音</a>
+  <a href="#怎么用">怎么用</a>
   <a href="#输出示例">查看成品</a>
 </div>
 
@@ -54,8 +54,8 @@ iPhone 语音备忘录、Android 录音机、电脑音频，以及从微信或�
 请帮我在这台电脑上安装「闪电录音转写」。
 仓库：https://github.com/chenmozhe008/shandian-transcribe
 请识别我是用 macOS 还是 Windows，按仓库的 AGENTS.md 和对应系统手册安装并运行配置向导。
-第一次选「只转写」。需要飞书扫码、文件夹链接或上传测试录音时，请告诉我在哪操作。
-确认能打开第一份文字稿后，再帮我开启后台处理，并告诉我以后上传和看稿的位置。
+先配置「只转写」。飞书授权需要我操作时，请告诉我去哪确认。
+装好后请开启后台处理，并告诉我录音传到哪里、文字稿在哪里看。
 ```
 
 ### 手动安装
@@ -64,16 +64,11 @@ iPhone 语音备忘录、Android 录音机、电脑音频，以及从微信或�
 
 两份手册都包括安装依赖、授权飞书、配置向导和开启后台任务。可以用 Git 克隆，也可以[下载源码 ZIP](https://github.com/chenmozhe008/shandian-transcribe/archive/refs/heads/master.zip)解压后按手册配置。
 
-## 处理第一条录音
+## 怎么用
 
-1. **先在向导选「1 只转写」。** 填好飞书「录音收件箱」链接。想在飞书看稿，再填「录音结果」链接。
-2. **录一段 30–60 秒的语音。** 命名为「首次转写测试」，上传到配置好的飞书「录音收件箱」。
-3. **回到电脑试跑。** 有 Agent 就告诉它「录音已上传，请自检并试跑」。自己操作时，按[系统命令](https://chenmozhe008.github.io/shandian-transcribe/first-recording/#3-在处理电脑手动跑一次)运行。
-4. **打开文字稿。** 到项目的 `output/minutes/` 看，或在飞书「录音结果」查看已回传的文档。看到文字和时间戳后，再启用后台处理。
+安装好后，**把录音上传到飞书「录音收件箱」**。电脑会在后台转写，完成后去飞书「录音结果」看文字稿和已启用的纪要。选择只保存在电脑时，到项目的 `output/minutes/` 看稿。
 
-[查看第一条录音的完整步骤](https://chenmozhe008.github.io/shandian-transcribe/first-recording/)
-
-首次出稿后开启后台处理。以后用手机或电脑往同一个飞书收件箱上传即可。[日常上传步骤](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/upload-from-phone.md)
+处理电脑关机时也能先上传。电脑上线、后台任务运行后会接着处理。 [手机和电脑怎么上传](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/upload-from-phone.md) · [没看到结果怎么办](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/troubleshooting.md)
 
 ## 输出示例
 
@@ -85,15 +80,26 @@ iPhone 语音备忘录、Android 录音机、电脑音频，以及从微信或�
   <img src="./assets/shandian-output-preview.jpg" alt="示例。左侧是带时间戳的完整文字稿，右侧是同一条录音的摘要与待办。">
 </div>
 
-## 三种出稿方式
+## 智能纪要按需开启
 
-| 出稿方式 | 内容及配置 |
-| --- | --- |
-| **只转写**（新装默认） | 免费在电脑生成文字稿，无需模型 API Key。 |
-| **本地 AI 纪要** | 文字稿与本地生成的纪要草稿。安装 Ollama 和模型，没有模型 API 调用费。 |
-| **API 智能纪要** | 文字稿与 API 生成的纪要。默认 `deepseek-flash`，可配其他兼容模型，按用量计费。 |
+刚装好时直接用**只转写**，电脑免费生成带时间戳的文字稿，无需模型 API Key。想在文字稿之外再要一份纪要，有两种方式：
 
-[配置 Ollama](https://chenmozhe008.github.io/shandian-transcribe/setup-local-summary/) · [配置 API](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-api.md) · [比较纪要耗时、质量与费用](https://chenmozhe008.github.io/shandian-transcribe/summary-benchmark/)
+- **本地纪要**。用 Ollama 在电脑上生成纪要草稿，无模型 API 调用费。 [配置 Ollama](https://chenmozhe008.github.io/shandian-transcribe/setup-local-summary/)
+- **API 智能纪要**。默认用 `deepseek-flash`，也可换成其他兼容模型。服务商按用量计费，生成纪要时需将文字稿发给所选服务。 [配置 API](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-api.md) · [约 20 分钟会议的纪要对比](https://chenmozhe008.github.io/shandian-transcribe/summary-benchmark/)
+
+[会议、访谈、课程等纪要模板](https://github.com/chenmozhe008/shandian-transcribe/blob/master/prompts/README.md)
+
+## 录音转写实测
+
+Apple M2 上，同一段 **2 分 30 秒的中文多人录音**，模型已缓存。
+
+| 转写配置 | 生成文字稿用时 |
+| --- | ---: |
+| 更新前 | 83.8 秒 |
+| 当前默认 | 48.8 秒 |
+| 开启可选 ONNX 加速 | 21.8–22.7 秒 |
+
+数据从电脑开始处理录音算到文字稿生成。等电脑接单、文件下载、纪要和飞书回传另计。 [测试条件、说话人区分结果与加速设置](https://chenmozhe008.github.io/shandian-transcribe/local-transcription/)
 
 ## 和常用工具怎么选
 
@@ -105,10 +111,4 @@ iPhone 语音备忘录、Android 录音机、电脑音频，以及从微信或�
 
 [飞书妙记](https://www.feishu.cn/hc/zh-CN/articles/022111234449-%E6%9F%A5%E7%9C%8B%E5%A6%99%E8%AE%B0) · [百度网盘](https://wangpan.baidu.com/) · [MacWhisper](https://docs.macwhisper.com/article/35-automatically-transcribing-files-in-watch-folders) · [Meetily](https://github.com/Zackriya-Solutions/meetily)
 
-## 转写实测与文档
-
-**上传后要等多久？** 处理电脑先等下一轮检查收件箱并下载，再本地转写，按需生成纪要，最后回传飞书。后台默认每 3 分钟检查一次，首次模型下载或已有任务排队会增加等待。
-
-在 Apple M2 上，同一段 150 秒中文多人录音，默认本地转写用时 48.8 秒，可选的 ONNX + 1/4 线程配置约 22–23 秒。模型已缓存，计时到文字稿生成。[测试条件和引擎对比](https://chenmozhe008.github.io/shandian-transcribe/local-transcription/)
-
-[常见问题](https://chenmozhe008.github.io/shandian-transcribe/faq/) · [故障排查](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/troubleshooting.md) · [飞书授权](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-feishu-app.md) · [纪要模板](https://github.com/chenmozhe008/shandian-transcribe/blob/master/prompts/README.md) · [GitHub 源码](https://github.com/chenmozhe008/shandian-transcribe) · [更新记录](https://github.com/chenmozhe008/shandian-transcribe/blob/master/CHANGELOG.md)
+[常见问题](https://chenmozhe008.github.io/shandian-transcribe/faq/) · [GitHub 源码](https://github.com/chenmozhe008/shandian-transcribe) · [更新记录](https://github.com/chenmozhe008/shandian-transcribe/blob/master/CHANGELOG.md)

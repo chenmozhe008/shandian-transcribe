@@ -12,7 +12,7 @@ last_modified_at: 2026-11-28
 
 一台运行 macOS 13+ 或 64 位 Windows 10/11 的处理电脑，以及有权限访问飞书收件箱的账号。手机用来录音和上传。有能操作本机终端的 Agent 时，推荐把安装指令交给它。
 
-[Agent 安装](https://chenmozhe008.github.io/shandian-transcribe/#快速安装) · [macOS 安装](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-macos.md) · [Windows 安装](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-windows.md) · [处理第一条录音](https://chenmozhe008.github.io/shandian-transcribe/first-recording/)
+[Agent 安装](https://chenmozhe008.github.io/shandian-transcribe/#快速安装) · [macOS 安装](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-macos.md) · [Windows 安装](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-windows.md)
 
 ### iPhone、Android 和电脑怎么上传？
 

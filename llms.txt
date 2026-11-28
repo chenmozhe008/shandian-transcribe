@@ -33,7 +33,6 @@ For a few occasional recordings, Feishu Minutes is usually simpler. This project
 ## Authoritative documentation
 
 - Project overview and installation entry: https://github.com/chenmozhe008/shandian-transcribe/blob/master/README.md
-- First recording walkthrough: https://chenmozhe008.github.io/shandian-transcribe/first-recording/
 - English overview: https://github.com/chenmozhe008/shandian-transcribe/blob/master/README.en.md
 - AI recording workflow FAQ: https://chenmozhe008.github.io/shandian-transcribe/faq/
 - Local transcription architecture, speaker diarization, and benchmark: https://chenmozhe008.github.io/shandian-transcribe/local-transcription/

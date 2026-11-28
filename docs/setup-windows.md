@@ -45,9 +45,16 @@ lark-cli auth status --json
 2. 出稿方式选择 **只转写**，新安装按回车即可，无需模型 API Key。
 3. 按需开启飞书完成通知。向导最后可直接运行环境自检。
 
-## 4. 处理第一条录音
+## 4. 检查安装是否成功
 
-按[第一条录音指南](first-recording.md)上传测试、手动试跑并打开文字稿确认。指南包含 PowerShell 命令以及电脑和飞书的取稿位置。
+配置完成后，可以上传一条短录音到飞书「录音收件箱」，再在项目目录的PowerShell运行下列命令。向导已运行自检时，直接执行第二条。首次转写会按需下载模型。
+
+```powershell
+.\asr-venv\Scripts\python.exe scripts\setup_check.py
+.\asr-venv\Scripts\python.exe scripts\run.py
+```
+
+到项目的 `output/minutes/` 查看文字稿。配置了飞书回传时，文档还会出现在「录音结果」。
 
 如需单独检查消息权限，可执行 `.\asr-venv\Scripts\python.exe scripts\setup_check.py --test-notification`。该命令会发送一条真实测试消息。
 
