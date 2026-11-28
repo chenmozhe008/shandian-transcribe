@@ -1,12 +1,21 @@
 # Windows 10/11 安装与首次运行
 
-适用于 64 位 Windows 10/11。先准备 [Git](https://git-scm.com/install/windows)、[Python](https://www.python.org/downloads/windows/) 3.11 或 3.12，以及带 npm 的 [Node.js](https://nodejs.org/en/download)。使用 PowerShell 或 Windows Terminal，先运行 `git --version`、`python --version` 和 `npm --version` 确认它们可用。
+适用于 64 位 Windows 10/11。先安装 [Python](https://www.python.org/downloads/windows/) 3.11 或 3.12，以及带 npm 的 [Node.js](https://nodejs.org/en/download)。在 PowerShell 运行 `python --version` 和 `npm --version`，确认终端能找到它们。
 
 ## 1. 获取源码并安装依赖
+
+已安装 [Git](https://git-scm.com/install/windows) 时，可以克隆主分支：
 
 ```powershell
 git clone https://github.com/chenmozhe008/shandian-transcribe.git
 cd shandian-transcribe
+```
+
+也可以[下载主分支源码 ZIP](https://github.com/chenmozhe008/shandian-transcribe/archive/refs/heads/master.zip)，解压后在 PowerShell 进入包含 `scripts` 的文件夹。
+
+在项目目录运行：
+
+```powershell
 npm install -g @larksuite/cli
 python -m venv asr-venv
 .\asr-venv\Scripts\python.exe -m pip install --upgrade pip setuptools wheel
@@ -38,22 +47,16 @@ lark-cli auth status --json
 
 ## 4. 处理第一条录音
 
-在收件箱上传一条 **30 秒以上、人声清晰**的录音。确认文件出现在飞书文件夹，再运行以下命令。如果向导已完成自检，可直接执行第二条。
-
-```powershell
-.\asr-venv\Scripts\python.exe scripts\setup_check.py
-.\asr-venv\Scripts\python.exe scripts\run.py
-```
-
-在项目的 `output\minutes\` 查看生成的文字稿。配置了结果文件夹时，飞书中也会出现对应文档。配置了通知时，处理完成会收到消息。需要排查时，可查看 `data\tasks\<录音>\status.json`。
+按[第一条录音指南](first-recording.md)上传测试、手动试跑并打开文字稿确认。指南包含 PowerShell 命令以及电脑和飞书的取稿位置。
 
 如需单独检查消息权限，可执行 `.\asr-venv\Scripts\python.exe scripts\setup_check.py --test-notification`。该命令会发送一条真实测试消息。
 
 ## 5. 开启后台处理
 
-确认文字稿已生成，再双击项目下的 `windows\setup_scheduled_task.bat`。安装后每 3 分钟运行一次。用以下命令查看任务和错误日志：
+确认文字稿已生成，再从项目目录运行安装命令。成功后每 3 分钟运行一次。第二条命令可核对任务是否存在。后台运行过至少一轮后，可以查看错误日志。
 
 ```powershell
+.\windows\setup_scheduled_task.bat
 schtasks /query /tn "recording-inbox"
 Get-Content logs\run.err.log -Tail 50
 ```

@@ -4,7 +4,7 @@
 
 ## 默认模型
 
-API 模式默认请求 `deepseek-flash`。可在 `config.json` 修改模型和接口地址，调用费用以所选模型和服务商为准。[DeepSeek 官方模型与价格](https://api-docs.deepseek.com/zh-cn/quick_start/pricing)
+新装默认只转写。选用 API 纪要后，默认请求 `deepseek-flash`。也可在 `config.json` 中设置 `summary_model`，例如 `deepseek-v4-pro`。调用费用以所选模型、服务商和实际 token 用量为准。[DeepSeek 官方模型与价格](https://api-docs.deepseek.com/zh-cn/quick_start/pricing)
 
 可以先看 [20 分钟会议的纪要耗时与成本对照](summary-benchmark.md)，再决定使用 API 或本地模型。
 
@@ -74,3 +74,12 @@ Key 仍然只写进 `.env`，不要直接写进 `config.json`。
 | 402 | 余额不足 | 到开放平台检查余额 |
 | 429 | 请求过快或受限 | 稍后重试，避免同时提交大量录音 |
 | 500 / 503 | 服务端异常或过载 | 后台会重试，稍后再看 |
+| API 纪要未写完 | 达到生成上限或模型上下文限制 | 默认上限为 7,000 token。确认服务商支持后，可在 `config.json` 中调高 `summary_max_tokens`。如果输入超出模型上下文，将录音拆成较短的文件。 |
+
+API 报告截断时，任务会保留 `data/tasks/<任务目录>/transcript.txt`，并停在 `minutes_failed`。调整输出上限后，在项目目录用安装时的虚拟环境 Python 运行下面的命令，将 `任务目录名` 换成日志里显示的实际目录名：
+
+```text
+python scripts/minutes.py "data/tasks/任务目录名"
+```
+
+macOS 上将 `python` 换成 `./asr-venv/bin/python`，Windows 上换成 `.\asr-venv\Scripts\python.exe`。重试成功后，下一轮后台会发布结果，也可以手动运行 `scripts/run.py`。

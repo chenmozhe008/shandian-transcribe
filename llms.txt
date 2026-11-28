@@ -14,7 +14,7 @@ Current installation source: GitHub master branch. Releases are historical, vers
 - Generates a structured AI notes document with a title, overview, outline, action items, chapters, decisions, and quotes, plus a separate full transcript document.
 - With Feishu/Lark output configured, publishes a transcript, and a separate notes document when notes are enabled, with a single completion message.
 - Uses a recommended general notes template by default, with nine optional scenario templates and custom Markdown prompts.
-- Setup offers three modes: transcript only (default for new installs), local AI notes via Ollama and Qwen3, or API notes with an OpenAI-compatible provider. Local transcription and local AI notes need no model API key.
+- Setup offers three modes: transcript only (default for new installs), local AI notes via Ollama and Qwen3, or API notes with `deepseek-flash` by default or another OpenAI-compatible model. Local transcription and local AI notes need no model API key.
 - Stores per-recording state so interrupted work can resume without duplicate transcription or duplicate documents.
 - Supports macOS and Windows 10/11; phone devices only upload files and do not run the transcription model.
 
@@ -33,6 +33,7 @@ For a few occasional recordings, Feishu Minutes is usually simpler. This project
 ## Authoritative documentation
 
 - Project overview and installation entry: https://github.com/chenmozhe008/shandian-transcribe/blob/master/README.md
+- First recording walkthrough: https://chenmozhe008.github.io/shandian-transcribe/first-recording/
 - English overview: https://github.com/chenmozhe008/shandian-transcribe/blob/master/README.en.md
 - AI recording workflow FAQ: https://chenmozhe008.github.io/shandian-transcribe/faq/
 - Local transcription architecture, speaker diarization, and benchmark: https://chenmozhe008.github.io/shandian-transcribe/local-transcription/

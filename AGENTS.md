@@ -1,6 +1,6 @@
 # 给 AI Agent 的部署手册
 
-用户希望部署闪电录音转写（Shandian Transcribe）：飞书“录音收件箱” → 电脑本地转写 → AI 智能纪要 → 飞书“录音结果”和消息。
+闪电录音转写（Shandian Transcribe）从飞书「录音收件箱」接收音频，在电脑上生成文字稿。纪要、飞书归档和消息通知由用户选择。
 
 ## 边界
 
@@ -11,57 +11,21 @@
 
 ## 先判断系统
 
-- macOS：读 `docs/setup-macos.md`
-- Windows 10/11：读 `docs/setup-windows.md`
-
-不要默认用户使用 Mac。
+- 先确认是在实际处理录音的电脑上运行。macOS 读 [macOS 安装手册](docs/setup-macos.md)，64 位 Windows 10/11 读 [Windows 安装手册](docs/setup-windows.md)。
+- 使用现有源码目录或获取主分支源码。先检查项目、依赖和飞书授权是否已存在，再按对应手册完成缺失步骤。配置向导、自检和首次试跑使用平台手册中的虚拟环境 Python。
 
 ## 需要用户本人完成
 
 1. 飞书扫码授权；
-2. 提供“录音收件箱”/“录音结果”文件夹完整链接；
-3. 选择出稿方式。新装默认只转写；本地 AI 模式安装 Ollama 和模型；API 模式才需在本机安全输入 Key；
-4. 决定是否发送真实测试通知。
-
-## macOS 最短路径
-
-```bash
-brew install python@3.12 ffmpeg node
-npm install -g @larksuite/cli
-python3.12 -m venv asr-venv
-./asr-venv/bin/python -m pip install --upgrade pip setuptools wheel
-./asr-venv/bin/pip install -r requirements/asr-macos.txt
-lark-cli auth login --domain drive,docs --scope "im:message.send_as_user im:message"
-python3 scripts/setup.py
-python3 scripts/setup_check.py
-```
-
-## Windows 最短路径
-
-```powershell
-npm install -g @larksuite/cli
-python -m venv asr-venv
-asr-venv\Scripts\python.exe -m pip install --upgrade pip setuptools wheel
-asr-venv\Scripts\pip.exe install -r requirements\asr-windows.txt
-lark-cli auth login --domain drive,docs --scope "im:message.send_as_user im:message"
-python scripts\setup.py
-python scripts\setup_check.py
-```
-
-普通用户优先 Python 3.11/3.12。Windows 编译依赖失败时，不要伪造 `site-packages`，换稳定 Python 建新虚拟环境。
+2. 提供「录音收件箱」的完整链接。要在飞书看稿时还需「录音结果」链接，也可在向导中输入 `-` 只出本地文件；
+3. 新装首次试跑推荐选「1 只转写」。用户主动选择 API 纪要时，由本人在本机安全输入模型 Key；
+4. 用手机或电脑上传自选的测试录音。仅在用户选择通知后启用该功能，经同意再单独发送真实测试消息。
 
 ## 验收
 
-至少完成：
-
-1. `setup_check.py` 核心项通过；
-2. 用户上传一条 30 秒以上测试录音；
-3. 手动运行 `scripts/run.py`；
-4. `output/minutes/` 有 Markdown；
-5. “录音结果”文件夹有飞书文档；
-6. 经用户同意后，`--test-notification` 或真实完成通知成功；
-7. `status.json` 为 `published`；
-8. 才安装 launchd / Windows Task Scheduler。
+1. 按[第一条录音指南](docs/first-recording.md)跑自检，等用户上传一条 30–60 秒的清晰录音，再手动运行 `scripts/run.py`。
+2. 确认 `status.json` 为 `published`，在 `output/minutes/` 打开文字稿，检查能读到内容和时间戳。启用飞书归档时，再验证飞书文档已创建。启用纪要时，额外确认第二份稿件。
+3. 首次出稿后再开启用户要求的后台任务。向用户说明日常上传的文件夹、查看文字稿的位置以及处理电脑需要在线。
 
 ## 排错顺序
 

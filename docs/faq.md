@@ -10,9 +10,9 @@ last_modified_at: 2026-11-28
 
 ### 需要哪些设备和账号？
 
-一台运行 macOS 或 Windows 10/11 的处理电脑，以及有权限访问飞书收件箱的账号。手机用来录音和上传。按平台指南安装依赖、完成授权并试跑一条录音。
+一台运行 macOS 13+ 或 64 位 Windows 10/11 的处理电脑，以及有权限访问飞书收件箱的账号。手机用来录音和上传。有能操作本机终端的 Agent 时，推荐把安装指令交给它。
 
-[macOS 安装](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-macos.md) · [Windows 安装](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-windows.md)
+[Agent 安装](https://chenmozhe008.github.io/shandian-transcribe/#快速安装) · [macOS 安装](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-macos.md) · [Windows 安装](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-windows.md) · [处理第一条录音](https://chenmozhe008.github.io/shandian-transcribe/first-recording/)
 
 ### iPhone、Android 和电脑怎么上传？
 
@@ -38,7 +38,7 @@ FunASR 主流程使用 CAM++ 区分发言者，输出本次录音内的编号。
 
 ### 有哪几种出稿方式？一定要用 DeepSeek 吗？
 
-新装默认「只转写」。需要纪要时，可选「本地 AI 纪要」用 Ollama 在电脑上生成草稿，或选择「API 智能纪要」，接入 DeepSeek 或其他兼容 OpenAI Chat Completions 的服务。
+新装默认「只转写」。需要纪要时，可选「本地 AI 纪要」，用 Ollama 在电脑上生成草稿。选「API 智能纪要」时默认使用 `deepseek-flash`，也可换成其他兼容 OpenAI Chat Completions 的服务。
 
 [Ollama 配置](https://chenmozhe008.github.io/shandian-transcribe/setup-local-summary/) · [模型 API 配置](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-api.md)
 

@@ -38,7 +38,7 @@
 7. **隐私和成本更可控**：音频在本机转写，AI 纪要是否调用外部 API 由用户决定；
 8. **不是只给程序员**：macOS、Windows 10/11 都有教程，也可以让 AI Agent 代为安装。
 
-模型不绑定单一服务。默认用 DeepSeek V4 Flash，常见纪要单次调用通常只有一两分钱，要更好的质量可一行配置切到 V4 Pro；有其他 OpenAI 兼容 API Key 的用户也可以直接替换配置。宣传时仍要写“成本通常很低”，不要写“永久免费”或“绝对零成本”。
+新装默认只转写。选用 API 纪要后，默认请求 `deepseek-flash`，可配置 `deepseek-v4-pro` 或其他兼容模型。API 费用按实际 token 用量计算。
 
 ## 适合谁
 
@@ -93,7 +93,7 @@
 - macOS 与 Windows 10/11 安装向导；
 - iPhone、Android 和电脑上传说明；
 - 默认智能纪要和 9 个场景模板；
-- DeepSeek V4 Flash 默认配置（成本优先，可一行切 V4 Pro），以及其他 OpenAI 兼容 API 支持；
+- 新装默认只转写，API 模式默认 `deepseek-flash`，兼容其他 OpenAI Chat Completions 模型。
 - 飞书输出文件夹有效性预检；
 - 断电续跑、幂等去重和失败重试；
 - 脱敏结果示例、故障恢复文档和跨平台 CI。

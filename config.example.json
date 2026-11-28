@@ -13,6 +13,7 @@
   "ollama_model": "qwen3:4b-instruct",
   "summary_api_base": "https://api.deepseek.com",
   "summary_model": "deepseek-flash",
+  "summary_max_tokens": 7000,
   "summary_api_key_env": "DEEPSEEK_API_KEY",
   "summary_template": "meeting",
   "summary_prompt_file": "",
