@@ -5,8 +5,8 @@
 ## 1. 克隆项目
 
 ```bash
-git clone https://github.com/chenmozhe008/recording-inbox.git
-cd recording-inbox
+git clone https://github.com/chenmozhe008/shandian-transcribe.git
+cd shandian-transcribe
 ```
 
 ## 2. 安装基础依赖

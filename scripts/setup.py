@@ -118,7 +118,7 @@ def configure_summary(config: dict[str, Any], current_mode: str) -> None:
 
 
 def main() -> int:
-    print("\n录音收件箱 · 配置向导")
+    print("\n闪电录音转写 · 配置向导")
     print("密钥只写入本机 .env，不会显示或提交到 GitHub。\n")
 
     config_path = ROOT / "config.json"

@@ -1,15 +1,15 @@
 [简体中文](README.md) | **English**
 
-# recording-inbox — local audio transcription and automatic meeting notes
+# Shandian Transcribe — local audio transcription and automatic meeting notes
 
 Upload a recording and let the workflow finish it: audio from a phone or computer enters Feishu/Lark Drive, then a Mac or Windows PC runs local speech-to-text, creates structured AI meeting notes and a separate full transcript, publishes both documents, and sends you one result message with both links.
 
 [![macOS](https://img.shields.io/badge/macOS-supported-black)](docs/setup-macos.md)
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-blue)](docs/setup-windows.md)
-[![CI](https://github.com/chenmozhe008/recording-inbox/actions/workflows/ci.yml/badge.svg)](https://github.com/chenmozhe008/recording-inbox/actions/workflows/ci.yml)
+[![CI](https://github.com/chenmozhe008/shandian-transcribe/actions/workflows/ci.yml/badge.svg)](https://github.com/chenmozhe008/shandian-transcribe/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-Recording is easy. The repetitive work starts afterwards: moving files, waiting for transcription, extracting decisions and action items, naming the result, and putting it back where the team works. `recording-inbox` turns those steps into one restart-safe workflow.
+Recording is easy. The repetitive work starts afterwards: moving files, waiting for transcription, extracting decisions and action items, naming the result, and putting it back where the team works. Shandian Transcribe turns those steps into one restart-safe workflow.
 
 **November 2026 transcription update.** On an Apple M2 Mac, the current source processed the same 150-second Mandarin meeting in 48.8 seconds by default, down from 83.8 seconds. Optional CAM++ ONNX acceleration with tuned CPU threads took about 22–23 seconds. Transcript text, timestamps, and speaker labels matched across runs. [Architecture, benchmark setup, and results](docs/local-transcription.md)
 
@@ -48,13 +48,13 @@ iPhone / Android / desktop audio
 
 The computer may be turned off temporarily. Audio stays in the inbox and resumes after the next login. A powered-off local computer cannot send an offline notification; it notifies you after pickup, completion, or failure.
 
-## recording-inbox or Feishu Minutes?
+## Shandian Transcribe or Feishu Minutes?
 
 | Situation | Better default |
 |---|---|
 | A few occasional recordings and the smoothest mobile experience | Feishu Minutes |
-| Many long recordings or insufficient transcription quota | recording-inbox |
-| Custom note structures and domain terminology | recording-inbox |
+| Many long recordings or insufficient transcription quota | Shandian Transcribe |
+| Custom note structures and domain terminology | Shandian Transcribe |
 | No Feishu/Lark usage | another tool |
 
 This project is not a full clone of Feishu Minutes. It focuses on a narrower workflow: high-volume local transcription, customizable notes, and results returned to Feishu/Lark.
@@ -64,7 +64,7 @@ This project is not a full clone of Feishu Minutes. It focuses on a narrower wor
 Give this prompt to the AI agent tool you already use. Claude Code, Codex, Longxia, WorkBuddy, Trea, Zcode, and similar tools can all follow the same steps.
 
 ```text
-Deploy https://github.com/chenmozhe008/recording-inbox for me.
+Deploy https://github.com/chenmozhe008/shandian-transcribe for me.
 Choose the macOS or Windows installation path for my computer,
 and stop only when I need to scan Feishu, paste folder links, or enter an API key.
 Run setup checks and the simulated tests before enabling background processing.
@@ -77,8 +77,8 @@ Manual guides:
 - [Phone and desktop upload](docs/upload-from-phone.md)
 - [FAQ](docs/faq.md)
 
-The setup guides use the current `master` source. Existing Git installations can update with `git pull --ff-only` and keep their local configuration. [Releases](https://github.com/chenmozhe008/recording-inbox/releases) contains versioned source snapshots.
-- [Project landing page](https://chenmozhe008.github.io/recording-inbox/)
+The setup guides use the current `master` source. Existing Git installations can update with `git pull --ff-only` and keep their local configuration. [Releases](https://github.com/chenmozhe008/shandian-transcribe/releases) contains versioned source snapshots.
+- [Project landing page](https://chenmozhe008.github.io/shandian-transcribe/)
 
 Depending on the Feishu version, Cloud Drive may be called Cloud Docs and the upload button may appear as `+`. Open the inbox folder and choose Upload File.
 

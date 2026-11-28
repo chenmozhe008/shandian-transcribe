@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 对外统一为闪电录音转写（Shandian Transcribe），GitHub 仓库与官网使用 `shandian-transcribe`，已有安装可在原目录更新。
+
 - 配置向导新增只转写、本地 AI 纪要和 API 智能纪要三种出稿方式；新安装默认免 Key 转写，已有配置继续按原方式运行。
 - Ollama 本地纪要可用已下载的 Qwen3 模型，无需模型 API Key；安装指南与自检同步更新。
 

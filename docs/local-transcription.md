@@ -1,14 +1,14 @@
 ---
 layout: default
 title: FunASR 本地转写、说话人区分与性能实测
-description: recording-inbox 的 SenseVoice、FSMN-VAD、CAM++ 和 ONNX Runtime 如何处理中文多人录音，以及可核验的实测数据、任务恢复和隐私边界。
+description: 闪电录音转写的 SenseVoice、FSMN-VAD、CAM++ 和 ONNX Runtime 如何处理中文多人录音，以及可核验的实测数据、任务恢复和隐私边界。
 permalink: /local-transcription/
 last_modified_at: 2026-11-28
 ---
 
 # FunASR 本地转写、说话人区分与性能实测
 
-recording-inbox 把录完的会议、访谈和课程音频转成带时间戳的文字稿。电脑从飞书云盘取文件，在 macOS 或 Windows 上运行 FunASR；配置纪要服务后，文字稿再用于生成纪要。
+闪电录音转写把录完的会议、访谈和课程音频转成带时间戳的文字稿。电脑从飞书云盘取文件，在 macOS 或 Windows 上运行 FunASR；配置纪要服务后，文字稿再用于生成纪要。
 
 ## 转写如何运行
 
@@ -21,7 +21,7 @@ recording-inbox 把录完的会议、访谈和课程音频转成带时间戳的�
 | 本地产物 | 人读的 `transcript.txt` 与机器读的 `transcript.json`，包含段落时间、说话人标签和文本。可配置 whisper.cpp 作为转写后备，其输出使用单一说话人标签。 |
 | 纪要和恢复 | 意外退出后按 `status.json` 回到未完成的阶段。启用纪要后，文字由选定的 OpenAI Chat Completions 兼容服务整理。飞书发布按文档分别记录进度，通知失败时可单独重试。 |
 
-相关源码见 [转写入口及回退](https://github.com/chenmozhe008/recording-inbox/blob/master/scripts/transcribe.py)、[FunASR 工作进程](https://github.com/chenmozhe008/recording-inbox/blob/master/scripts/transcribe_funasr.py)、[任务调度与发布](https://github.com/chenmozhe008/recording-inbox/blob/master/scripts/run.py)。
+相关源码见 [转写入口及回退](https://github.com/chenmozhe008/shandian-transcribe/blob/master/scripts/transcribe.py)、[FunASR 工作进程](https://github.com/chenmozhe008/shandian-transcribe/blob/master/scripts/transcribe_funasr.py)、[任务调度与发布](https://github.com/chenmozhe008/shandian-transcribe/blob/master/scripts/run.py)。
 
 ## 真实多人中文会议实测
 
@@ -36,12 +36,12 @@ recording-inbox 把录完的会议、访谈和课程音频转成带时间戳的�
 
 这四种配置的 TXT 和 JSON 逐字节一致，包括断句、时间戳和说话人标签。人工标注有 3 人，四种配置均输出 4 个标签，说明本样本仍有分人错误。配置、处理负载、音频和模型缓存都会影响耗时。飞书下载、轮询等待、纪要生成和回传不在计时内。三平台 CI 验证代码和模拟工作流，真机性能数据来自上述 Mac。
 
-[AISHELL-4 公开语料](https://www.openslr.org/111/) · [加速改动 bcc56da](https://github.com/chenmozhe008/recording-inbox/commit/bcc56daebebddd2d8a5d31dffb209fa3a583f500) · [验证矩阵](https://github.com/chenmozhe008/recording-inbox/blob/master/docs/maintainers/validation.md)
+[AISHELL-4 公开语料](https://www.openslr.org/111/) · [加速改动 bcc56da](https://github.com/chenmozhe008/shandian-transcribe/commit/bcc56daebebddd2d8a5d31dffb209fa3a583f500) · [验证矩阵](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/maintainers/validation.md)
 
 ## 安装、升级与数据去向
 
 已有 Git 克隆可以用 `git pull --ff-only` 更新，继续使用原来的 `config.json` 和 ASR 虚拟环境。新装用户可按平台指南从 GitHub 主分支安装。可选 ONNX 加速的安装和配置写在 macOS 指南里。
 
-音频上传至飞书云盘后，由处理电脑下载并在本机转写。选择[本地 AI 纪要](https://chenmozhe008.github.io/recording-inbox/setup-local-summary/)时，文字由本机 Ollama 处理。API 纪要将文字交给选定的模型服务。把 `summary_enabled` 设为 `false` 可跳过 LLM 调用，飞书接收与文档发布仍由对应配置决定。
+音频上传至飞书云盘后，由处理电脑下载并在本机转写。选择[本地 AI 纪要](https://chenmozhe008.github.io/shandian-transcribe/setup-local-summary/)时，文字由本机 Ollama 处理。API 纪要将文字交给选定的模型服务。把 `summary_enabled` 设为 `false` 可跳过 LLM 调用，飞书接收与文档发布仍由对应配置决定。
 
-[macOS 安装和加速](https://github.com/chenmozhe008/recording-inbox/blob/master/docs/setup-macos.md) · [Windows 安装](https://github.com/chenmozhe008/recording-inbox/blob/master/docs/setup-windows.md) · [项目常见问题](https://chenmozhe008.github.io/recording-inbox/faq/)
+[macOS 安装和加速](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-macos.md) · [Windows 安装](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-windows.md) · [项目常见问题](https://chenmozhe008.github.io/shandian-transcribe/faq/)

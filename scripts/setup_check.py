@@ -101,14 +101,14 @@ def asr_baseline_matches(versions: dict[str, str]) -> bool:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="检查 recording-inbox 运行环境")
+    parser = argparse.ArgumentParser(description="检查 闪电录音转写 运行环境")
     parser.add_argument(
         "--test-notification",
         action="store_true",
         help="自检通过后给当前飞书账号发送一条真实测试消息",
     )
     args = parser.parse_args(argv)
-    print("== recording-inbox 环境自检 ==\n")
+    print("== 闪电录音转写 环境自检 ==\n")
     print(f"系统：{platform.system()} {platform.release()}\n")
     all_ok = True
 
@@ -312,7 +312,7 @@ def main(argv: list[str] | None = None) -> int:
     print("\n== 结论 ==")
     if all_ok:
         if args.test_notification and notify_mode not in {"off", "none", "disabled"}:
-            sent = notify_feishu(config, title="recording-inbox 通知测试")
+            sent = notify_feishu(config, title="闪电录音转写 通知测试")
             if not check("飞书测试消息发送成功", sent, "检查消息权限和通知配置"):
                 return 1
         print(f"{OK} 环境就绪。跑一次试试：python3 scripts/run.py")

@@ -1,8 +1,8 @@
-title: recording-inbox
+title: 闪电录音转写
 description: 开源 AI 录音工作流：iPhone、Android 或电脑录音进入飞书，Windows/macOS 本地转写并自动生成智能会议纪要。
 url: https://chenmozhe008.github.io
-baseurl: /recording-inbox
-repository: chenmozhe008/recording-inbox
+baseurl: /shandian-transcribe
+repository: chenmozhe008/shandian-transcribe
 lang: zh-CN
 theme: jekyll-theme-cayman
 show_downloads: false

@@ -1,22 +1,32 @@
 ---
 layout: default
 title: 本地 AI 会议纪要｜Ollama 安装与使用
-description: 在录音收件箱中用 Ollama 和 Qwen 在电脑上生成中文会议纪要。手机上传飞书后自动转写、整理和归档，无需模型 API Key。
+description: 在闪电录音转写中用 Ollama 和 Qwen 在电脑上生成中文会议纪要。手机上传飞书后自动转写、整理和归档，无需模型 API Key。
 permalink: /setup-local-summary/
 ---
 
 # 用 Ollama 生成本地 AI 纪要
 
-录音收件箱有三种出稿方式。想先跑通手机上传和文字稿，向导选 **1 只转写**。想在同一台电脑上生成纪要，选 **2 本地 AI 纪要**。已有云端模型服务则选 **3 API 智能纪要**。
+闪电录音转写有三种出稿方式。想先跑通手机上传和文字稿，向导选 **1 只转写**。想在同一台电脑上生成纪要，选 **2 本地 AI 纪要**。已有云端模型服务则选 **3 API 智能纪要**。
 
 ## 首次配置
 
-1. 先按平台指南装好录音收件箱和转写环境。[macOS](https://github.com/chenmozhe008/recording-inbox/blob/master/docs/setup-macos.md) · [Windows](https://github.com/chenmozhe008/recording-inbox/blob/master/docs/setup-windows.md)
+1. 先按平台指南装好闪电录音转写和转写环境。[macOS](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-macos.md) · [Windows](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-windows.md)
 2. [安装并打开 Ollama](https://ollama.com/download)，在终端运行 `ollama pull qwen3:4b-instruct`。这是约 2.5 GB 的本地模型，首次下载需要联网。[Qwen3 4B](https://ollama.com/library/qwen3:4b-instruct)
 3. 回到项目目录运行 `python scripts/setup.py`，贴入飞书文件夹链接，出稿时选 **2 本地 AI 纪要**。向导会保存选项并询问是否运行自检。
 4. 上传一条 30 秒以上的录音。用 `python scripts/run.py` 手动试跑一次。确认逐字稿和纪要后，按平台指南开启后台任务。以后保持处理电脑和 Ollama 在线，手机录完上传即可。
 
-选择本地模式后无需创建或填写模型 API Key。要关闭 Ollama 自带的云功能，可按 [Ollama 官方说明](https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features) 在服务设置启用本地模式。录音收件箱只连接本机回环地址，仅选已下载的模型，也会拒绝 Ollama 标为云端的模型。
+选择本地模式后无需创建或填写模型 API Key。要关闭 Ollama 自带的云功能，可按 [Ollama 官方说明](https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features) 在服务设置启用本地模式。闪电录音转写只连接本机回环地址，仅选已下载的模型，也会拒绝 Ollama 标为云端的模型。
+
+## 实测速度和纪要质量
+
+| Apple M2 实测 | 已观察到的结果 |
+| --- | --- |
+| 150 秒 AISHELL-4 中文多人会议 | 默认 SenseVoice 约 65 秒出逐字稿，已加载的 Qwen3 4B Instruct 另用约 47 秒出纪要草稿。 |
+| 带已知事实的短文字稿 | 模型保留了方案取舍、五千元预算、负责人和截止时间。首次加载模型连同生成约 98 秒，测试模型文件放在外置盘。 |
+| 真实会议草稿核对 | 主要议题被提取出来，但部分建议被误列为已定事项，还出现了原文没有明确交办的补货任务。 |
+
+这两条计时覆盖本机处理，不含飞书上传、轮询和回传。一到两小时录音已有逐字稿速度数据，本地 Ollama 纪要尚未验证同等时长。[转写实测](https://chenmozhe008.github.io/shandian-transcribe/local-transcription/)
 
 ## 切换模式或模型
 

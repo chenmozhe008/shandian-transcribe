@@ -1,1 +1,1 @@
-"""recording-inbox tests."""
+"""Shandian Transcribe tests."""
