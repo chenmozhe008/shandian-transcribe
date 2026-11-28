@@ -52,6 +52,14 @@ last_modified_at: 2026-11-28
 
 [MOSS 转写与分人](https://github.com/OpenMOSS/MOSS-Transcribe-Diarize) · [FluidAudio 分人](https://github.com/FluidInference/FluidAudio) · [Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR) · [FireRedASR2S](https://github.com/FireRedTeam/FireRedASR2S)
 
+### Qwen3-ASR 纯识别试跑
+
+同一段 150 秒会议另用 Apple M2、MLX Audio 0.6.8 和 Qwen3-ASR 0.6B 4-bit 试跑。权重已下载到外置盘，离线按约 30 秒分段识别。独立进程从启动到写出 JSON 用 34.5 秒，其中库报告推理阶段 10.3 秒。两次文本和分段一致，输出包含 5 个带时间的文本块，不含说话人标签。
+
+以人工稿作参考，统一简繁和大小写并去掉标点、空白后，按顺序拼接文本的字差率为 16.30%，现有 SenseVoice + CAM++ 在同一口径下为 24.54%。这项分数只衡量文字。在这台 Mac 上，Qwen3-ASR 纯识别的 34.5 秒快于项目默认组合的 48.8 秒，但现有可选加速组合在约 22 秒内已完成转写和分人。评估换用 Qwen3-ASR 时还需测加入分人后的总耗时、准确率和长录音时间轴。
+
+[MLX Audio 的 Qwen3-ASR 实现](https://github.com/Neywa-Labs/mlx-audio/blob/main/mlx_audio/stt/models/qwen3_asr/README.md) · [测试权重](https://huggingface.co/mlx-community/Qwen3-ASR-0.6B-4bit)
+
 ## 安装、升级与数据去向
 
 已有 Git 克隆可以用 `git pull --ff-only` 更新，继续使用原来的 `config.json` 和 ASR 虚拟环境。新装用户可按平台指南从 GitHub 主分支安装。可选 ONNX 加速的安装和配置写在 macOS 指南里。
