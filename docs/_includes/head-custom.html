@@ -7,13 +7,17 @@
   "@type": "SoftwareSourceCode",
   "name": "recording-inbox",
   "alternateName": "开源 AI 录音工作流",
-  "description": "把手机或电脑录音上传到飞书，Windows 或 macOS 自动本地转写并生成结构化智能会议纪要。",
+  "description": "MIT 开源录音工作流。从飞书云盘接收会议音频，使用 FunASR、SenseVoice 和 CAM++ 在 macOS 或 Windows 本地转写、区分说话人并生成智能纪要。",
   "codeRepository": "https://github.com/chenmozhe008/recording-inbox",
   "url": "https://chenmozhe008.github.io/recording-inbox/",
   "license": "https://opensource.org/licenses/MIT",
   "programmingLanguage": "Python",
   "runtimePlatform": ["macOS", "Windows 10", "Windows 11"],
-  "softwareVersion": "0.2.0",
-  "keywords": "AI录音工作流, 录音转文字, 自动会议纪要, FunASR, 本地转写, 飞书自动化"
+  "hasPart": {
+    "@type": "TechArticle",
+    "name": "FunASR 本地转写、说话人区分与性能实测",
+    "url": "https://chenmozhe008.github.io/recording-inbox/local-transcription/"
+  },
+  "keywords": "AI录音工作流, 录音转文字, 自动会议纪要, FunASR, SenseVoice, CAM++, ONNX Runtime, 说话人区分, 飞书自动化"
 }
 </script>

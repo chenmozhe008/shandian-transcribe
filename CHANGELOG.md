@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 补充本地转写架构、可复核的多人会议实测和安装升级入口，项目站与 `llms.txt` 同步。
+
 - 本地 SenseVoice 转写省去重复的 Python 导入和预先转码。手动分人回退需要时才创建临时 WAV。
 - 增加可选的 CAM++ ONNX 分人加速和 CPU 线程配置。首批声纹与 PyTorch 对照，ONNX 不可用时自动回退。
 

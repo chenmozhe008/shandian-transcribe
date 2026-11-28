@@ -3,6 +3,7 @@ layout: default
 title: recording-inbox - 开源 AI 录音工作流
 description: 把 iPhone、Android 或电脑录音上传到飞书，Windows/macOS 自动本地转写并生成智能纪要和完整文字稿。
 permalink: /
+last_modified_at: 2026-11-28
 ---
 
 # 录完上传，自动得到飞书智能纪要
@@ -10,6 +11,10 @@ permalink: /
 `recording-inbox` 是一套开源、可自部署的 AI 录音工作流：手机或电脑录音进入飞书云盘后，Mac 或 Windows 自动完成本地语音转文字、AI 智能纪要和完整文字稿的双文档归档，并发出结果通知。
 
 [查看 GitHub 仓库](https://github.com/chenmozhe008/recording-inbox) · [macOS 安装](https://github.com/chenmozhe008/recording-inbox/blob/master/docs/setup-macos.md) · [Windows 10/11 安装](https://github.com/chenmozhe008/recording-inbox/blob/master/docs/setup-windows.md) · [常见问题](https://chenmozhe008.github.io/recording-inbox/faq/)
+
+## 本地转写和说话人区分
+
+SenseVoiceSmall 识别文字，FSMN-VAD 切出语音区间，CAM++ 帮助区分不同发言人。2026 年 11 月的开源版更新，在 Apple M2 上把一段 150 秒多人中文会议的本地转写从 83.8 秒降到 48.8 秒，可选 ONNX 加速配合线程设置后约 22–23 秒。结果的文字、时间戳和标签一致。[技术架构、测试方法及限制](https://chenmozhe008.github.io/recording-inbox/local-transcription/)
 
 ## 它解决什么问题？
 
@@ -34,7 +39,7 @@ iPhone / Android / 电脑录音
 - **隐私和费用更可控**：音频在本地转写，只有启用 AI 纪要时才发送文字到所选模型 API；
 - **普通用户也可借助 AI 工具安装**：使用自己已有的 AI 编程工具，按安装说明完成配置和自检。
 
-本地转写不按分钟收费；默认用 DeepSeek V4 Flash（单次纪要调用通常只有一两分钱，想要更好质量可改成 `deepseek-v4-pro`），也可配置其他 OpenAI 兼容模型。电脑运行和 API 调用仍可能产生少量成本。
+本地转写不按分钟收费。纪要默认调用 `deepseek-flash`，也可配置其他 OpenAI 兼容模型。API 费用取决于所选模型与文字稿长度。
 
 ## 结果长什么样？
 
@@ -65,4 +70,6 @@ iPhone / Android / 电脑录音
 
 第一次使用时，先上传一条 30 秒以上、能听清人声的录音；在“录音收件箱”确认文件出现后，保持处理电脑开机联网，等待飞书完成通知。智能纪要和文字稿会分别进入“录音结果”。没有收到结果时，按 [故障恢复指南](https://github.com/chenmozhe008/recording-inbox/blob/master/docs/troubleshooting.md) 排查。
 
-[查看 v0.2.0 Release](https://github.com/chenmozhe008/recording-inbox/releases/tag/v0.2.0) · [提交 Issue](https://github.com/chenmozhe008/recording-inbox/issues) · [给项目一个 Star](https://github.com/chenmozhe008/recording-inbox)
+安装指南使用最新源码。已有 Git 克隆可运行 `git pull --ff-only`，首次安装从平台指南开始。
+
+[下载主分支源码 ZIP](https://github.com/chenmozhe008/recording-inbox/archive/refs/heads/master.zip) · [更新记录](https://github.com/chenmozhe008/recording-inbox/blob/master/CHANGELOG.md) · [历史版本](https://github.com/chenmozhe008/recording-inbox/releases) · [提交 Issue](https://github.com/chenmozhe008/recording-inbox/issues)
