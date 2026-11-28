@@ -7,10 +7,6 @@ permalink: /
 last_modified_at: 2026-11-28
 ---
 
-<p class="product-lead"><strong>电脑本地转写免费。手机或电脑上传，文字稿和纪要自动归档到飞书。</strong></p>
-
-闪电录音转写是一款开源的本地录音转文字与自动会议纪要工具。由 Mac 或 Windows 在本机识别录音、区分说话人并生成带时间戳的文字稿。智能纪要可以配置 DeepSeek 等 API，也可以用 Ollama 本地模型生成草稿。
-
 <div class="product-actions">
   <a href="https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-macos.md">macOS 安装</a>
   <a href="https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-windows.md">Windows 安装</a>
@@ -21,6 +17,8 @@ last_modified_at: 2026-11-28
 <div class="product-figure">
   <img src="./assets/shandian-transcribe-poster.jpg" alt="闪电录音转写产品海报。电脑本地转写免费，智能纪要可接 API 或本地模型。">
 </div>
+
+闪电录音转写是一款开源的本地录音转文字与自动会议纪要工具。由 Mac 或 Windows 在本机识别录音、区分说话人并生成带时间戳的文字稿。智能纪要可以配置 DeepSeek 等 API，也可以用 Ollama 本地模型生成草稿。
 
 ## 核心优势
 
