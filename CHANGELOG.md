@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- 官网和 README 增加 Agent 安装入口、macOS 和 Windows 手动安装路径，以及从上传到打开文字稿的首次试跑指南。首次自检核对飞书用户授权和收件箱权限。
+- 官网和 README 增加 Agent 安装入口、macOS 和 Windows 手动安装路径，简化日常上传与查看结果说明。安装自检核对飞书用户授权和收件箱权限。
 - API 明确报告输出截断，保留逐字稿，可调整输出上限后手动重试。Windows 后台任务安装与启动失败时返回错误状态。
 
 - 对外统一为闪电录音转写（Shandian Transcribe），GitHub 仓库与官网使用 `shandian-transcribe`，已有安装可在原目录更新。

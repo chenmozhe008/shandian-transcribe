@@ -6,7 +6,7 @@
 
 闪电录音转写（Shandian Transcribe）是一款开源的本地录音转文字与自动会议纪要工具。录音上传后，由 Mac 或 Windows 在本机转写成带时间戳、可区分说话人的文字稿。智能纪要可配置 **DeepSeek 等 API**，也可用 **Ollama 本地模型**生成草稿。
 
-[**让 Agent 帮你安装（推荐）**](#快速安装) · [手动安装](#手动安装) · [处理第一条录音](#处理第一条录音) · [查看成品](#输出示例) · [项目官网](https://chenmozhe008.github.io/shandian-transcribe/)
+[**让 Agent 帮你安装（推荐）**](#快速安装) · [手动安装](#手动安装) · [怎么用](#怎么用) · [查看成品](#输出示例) · [项目官网](https://chenmozhe008.github.io/shandian-transcribe/)
 
 ![闪电录音转写产品海报，电脑本地转写免费，智能纪要可接 API 或本地模型](docs/assets/shandian-transcribe-poster.jpg)
 
@@ -48,8 +48,8 @@ iPhone 语音备忘录、Android 录音机、电脑本地音频，以及从微�
 请帮我在这台电脑上安装「闪电录音转写」。
 仓库：https://github.com/chenmozhe008/shandian-transcribe
 请识别我是用 macOS 还是 Windows，按仓库的 AGENTS.md 和对应系统手册安装并运行配置向导。
-第一次选「只转写」。需要飞书扫码、文件夹链接或上传测试录音时，请告诉我在哪操作。
-确认能打开第一份文字稿后，再帮我开启后台处理，并告诉我以后上传和看稿的位置。
+先配置「只转写」。飞书授权需要我操作时，请告诉我去哪确认。
+装好后请开启后台处理，并告诉我录音传到哪里、文字稿在哪里看。
 ```
 
 ### 手动安装
@@ -57,16 +57,13 @@ iPhone 语音备忘录、Android 录音机、电脑本地音频，以及从微�
 - **macOS**：[安装手册](docs/setup-macos.md)涵盖 Homebrew、转写依赖、飞书授权和后台任务。
 - **Windows 10/11**：[安装手册](docs/setup-windows.md)涵盖 Python、Node.js、转写依赖、飞书授权和任务计划。
 
-两种方式均从主分支获取源码，支持 Git 克隆或[下载源码 ZIP](https://github.com/chenmozhe008/shandian-transcribe/archive/refs/heads/master.zip)后解压。ZIP 用户从手册的依赖安装步骤继续。[更新记录](CHANGELOG.md) · [历史源码版本](https://github.com/chenmozhe008/shandian-transcribe/releases)
+两种方式均从主分支获取源码，支持 Git 克隆或[下载源码 ZIP](https://github.com/chenmozhe008/shandian-transcribe/archive/refs/heads/master.zip)后解压。ZIP 用户从手册的依赖安装步骤继续。[历史源码版本](https://github.com/chenmozhe008/shandian-transcribe/releases)
 
-## 处理第一条录音
+## 怎么用
 
-1. **向导里选「1 只转写」。** 填入飞书「录音收件箱」链接。要在飞书看稿，再填「录音结果」链接。只在电脑上看稿就输入 `-`，不需要模型 API Key。
-2. **手机录一段 30–60 秒的语音。** 命名为「首次转写测试」，上传到刚配置的飞书「录音收件箱」。看到文件出现在列表里，再回到处理电脑。
-3. **在电脑上手动跑一次。** 有 Agent 就告诉它「录音已上传，请自检并试跑」。自己操作时按[对应系统的命令](docs/first-recording.md#3-在处理电脑手动跑一次)运行。首次会按需下载转写模型。
-4. **打开文字稿确认。** 到项目的 `output/minutes/` 找「首次转写测试」文字稿。配置了飞书回传，也能在「录音结果」里找到它。看到文字和时间戳后，再开启后台任务。
+安装好后，**把录音上传到飞书「录音收件箱」**。电脑会在后台转写，完成后去飞书「录音结果」看文字稿和已启用的纪要。选择只保存在电脑时，到项目的 `output/minutes/` 看稿。
 
-[完整步骤与 macOS / Windows 命令](docs/first-recording.md)
+处理电脑关机时也能先上传。电脑上线、后台任务运行后会接着处理。 [手机和电脑怎么上传](docs/upload-from-phone.md) · [没看到结果怎么办](docs/troubleshooting.md)
 
 ## 输出示例
 
@@ -76,23 +73,26 @@ iPhone 语音备忘录、Android 录音机、电脑本地音频，以及从微�
 
 ![成品示例，左侧为带时间戳的拍摄会议文字稿，右侧为同一条录音的摘要和待办](docs/assets/shandian-output-preview.jpg)
 
-## 三种出稿方式
+## 智能纪要按需开启
 
-| 模式 | 产物 | 配置及费用 |
-| --- | --- | --- |
-| **只转写**（新装默认） | 带时间戳的文字稿 | 电脑本地转写免费，无需模型 API Key。 |
-| **本地 AI 纪要** | 文字稿和本地纪要草稿 | 安装 [Ollama 和本地模型](docs/setup-local-summary.md)，没有模型 API 调用费。 |
-| **API 智能纪要** | 文字稿和 API 生成的纪要 | 默认 `deepseek-flash`，可配其他兼容模型。按服务商用量计费。[API 配置](docs/setup-api.md) |
+刚装好时直接用**只转写**，电脑免费生成带时间戳的文字稿，无需模型 API Key。想在文字稿之外再要一份纪要，有两种方式：
 
-三种模式的语音识别都在电脑上完成。源音频从飞书云盘上传与下载。选 API 纪要时，文字稿会发送给配置的模型服务；选本地纪要时，这一步在处理电脑上运行。
+- **本地纪要**。用 Ollama 在电脑上生成纪要草稿，无模型 API 调用费。 [配置 Ollama](docs/setup-local-summary.md)
+- **API 智能纪要**。默认用 `deepseek-flash`，也可换成其他兼容模型。服务商按用量计费，生成纪要时需将文字稿发给所选服务。 [配置 API](docs/setup-api.md) · [约 20 分钟会议的纪要对比](docs/summary-benchmark.md)
 
-## 日常使用
+[会议、访谈、课程等纪要模板](prompts/README.md)
 
-- **iPhone**。语音备忘录录完后存到「文件」，在飞书「录音收件箱」选择上传文件。
-- **Android**。打开飞书收件箱，通过系统文件选择器上传已有录音。
-- **电脑**。把文件拖进飞书收件箱。默认接受 WAV、MP3、M4A、AAC、MP4 和 MOV。
+## 录音转写实测
 
-后台默认每 3 分钟检查一次。文件移入「已接收原始音频」时表示电脑已接手。稿件完成后，可在飞书「录音结果」或本地输出目录查看。[详细上传与状态说明](docs/upload-from-phone.md)
+Apple M2 上，同一段 **2 分 30 秒的中文多人录音**，模型已缓存。
+
+| 转写配置 | 生成文字稿用时 |
+| --- | ---: |
+| 更新前 | 83.8 秒 |
+| 当前默认 | 48.8 秒 |
+| 开启可选 ONNX 加速 | 21.8–22.7 秒 |
+
+数据从电脑开始处理录音算到文字稿生成。等电脑接单、文件下载、纪要和飞书回传另计。 [测试条件、说话人区分结果与加速设置](docs/local-transcription.md)
 
 ## 和常用工具怎么选
 
@@ -105,24 +105,4 @@ iPhone 语音备忘录、Android 录音机、电脑本地音频，以及从微�
 
 [飞书妙记说明](https://www.feishu.cn/hc/zh-CN/articles/022111234449-%E6%9F%A5%E7%9C%8B%E5%A6%99%E8%AE%B0) · [百度网盘](https://wangpan.baidu.com/) · [MacWhisper 自动转写](https://docs.macwhisper.com/article/35-automatically-transcribing-files-in-watch-folders) · [Meetily](https://github.com/Zackriya-Solutions/meetily)
 
-## 实测
-
-日常上传后的等待时间分四段。电脑先在下一轮检查收件箱并下载，再本地转写，按配置生成纪要，最后回传飞书。电脑空闲且后台已开启时，通常等下一轮检查即可接单。首次下载模型和已有任务排队会增加等待时间。
-
-| 处理阶段 | 测试结果 |
-| --- | --- |
-| **本地转写** | Apple M2 上，150 秒中文多人录音默认用 48.8 秒，可选的 ONNX + 1/4 线程配置约 22–23 秒。模型已缓存，计时到文字稿生成。 |
-| **本地纪要** | 3 条约 20–24 分钟中文会议，已加载的 Qwen3 4B Instruct 从文字稿出草稿，分别用时 3 分 24 秒、4 分 42 秒和 4 分 53 秒。 |
-| **API 纪要** | 同三条录音有 Flash 历史记录，文字稿到纪要的落盘间隔为 1 分 17 秒、3 分 27 秒和 2 分 07 秒，包含内部处理时间。 |
-
-[转写速度与说话人实测](docs/local-transcription.md) · [本地与 API 纪要的速度、费用和质量](docs/summary-benchmark.md)
-
-## 完整文档
-
-| 需要做什么 | 文档 |
-| --- | --- |
-| 安装或更新 | [Agent 安装](#快速安装) · [macOS](docs/setup-macos.md) · [Windows 10/11](docs/setup-windows.md) · [飞书授权与文件夹配置](docs/setup-feishu-app.md) |
-| 第一次运行 | [处理第一条录音](docs/first-recording.md) |
-| 上传或查看成品 | [手机与电脑上传](docs/upload-from-phone.md) · [文字稿示例](examples/sample-transcript.txt) · [纪要示例](examples/sample-minutes.md) |
-| 配置纪要与转写 | [本地 Ollama](docs/setup-local-summary.md) · [API 纪要](docs/setup-api.md) · [模板和提示词](prompts/README.md) · [可选转写加速](docs/local-transcription.md) |
-| 排查问题或参与开发 | [常见问题](docs/faq.md) · [故障排查](docs/troubleshooting.md) · [贡献与反馈](CONTRIBUTING.md) · [MIT 许可证](LICENSE) |
+[更新记录](CHANGELOG.md) · [问题反馈](https://github.com/chenmozhe008/shandian-transcribe/issues) · [MIT 许可证](LICENSE)
