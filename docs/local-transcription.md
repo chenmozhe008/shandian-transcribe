@@ -42,6 +42,6 @@ recording-inbox 把录完的会议、访谈和课程音频转成带时间戳的�
 
 已有 Git 克隆可以用 `git pull --ff-only` 更新，继续使用原来的 `config.json` 和 ASR 虚拟环境。新装用户可按平台指南从 GitHub 主分支安装。可选 ONNX 加速的安装和配置写在 macOS 指南里。
 
-音频上传至飞书云盘后，由处理电脑下载并在本机转写。开启智能纪要时，文字会发给选定的模型服务。把 `summary_enabled` 设为 `false` 可跳过 LLM 调用，飞书接收与文档发布仍由对应配置决定。
+音频上传至飞书云盘后，由处理电脑下载并在本机转写。选择[本地 AI 纪要](https://chenmozhe008.github.io/recording-inbox/setup-local-summary/)时，文字由本机 Ollama 处理。API 纪要将文字交给选定的模型服务。把 `summary_enabled` 设为 `false` 可跳过 LLM 调用，飞书接收与文档发布仍由对应配置决定。
 
 [macOS 安装和加速](https://github.com/chenmozhe008/recording-inbox/blob/master/docs/setup-macos.md) · [Windows 安装](https://github.com/chenmozhe008/recording-inbox/blob/master/docs/setup-windows.md) · [项目常见问题](https://chenmozhe008.github.io/recording-inbox/faq/)

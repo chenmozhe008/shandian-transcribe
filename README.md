@@ -1,6 +1,8 @@
 **简体中文** | [English](README.en.md)
 
-# recording-inbox - 开源 AI 录音工作流
+# 录音收件箱 · 本地录音转文字与自动会议纪要
+
+`recording-inbox` 是开源 AI 录音工作流。
 
 录完上传，剩下不用管：把手机或电脑里的录音放进飞书云盘，Mac 或 Windows 自动完成录音转文字、本地转写、AI 智能纪要、飞书归档和结果通知。
 
@@ -30,7 +32,7 @@
 | 手机和电脑统一入口 | iPhone、Android、微信下载音频和电脑文件都进入同一个飞书“录音收件箱” |
 | 默认好用，也能按场景改 | 默认使用成熟的通用智能纪要，另有客户、访谈、播客、课程、培训、项目、调研、复盘和口述模板 |
 | 关机重启能续跑 | 电脑临时关机、程序中断或通知失败后，会从已有阶段继续，避免重复转写和重复建文档 |
-| 隐私和费用更可控 | 音频转写不交给第三方转写服务；只有启用 AI 纪要时，文字才会发送给你选择的模型 API |
+| 隐私和费用更可控 | 音频转写不交给第三方转写服务；纪要可在本机生成，或使用你选择的模型 API |
 | 普通用户也能部署 | 支持 macOS、Windows 10/11；可让自己常用的 AI 编程工具按说明安装和自检 |
 
 本地转写不按分钟收费，但电脑运行、电力以及可选的 AI 纪要 API 仍可能产生少量成本。本项目强调的是可控和可持续，不宣传无法保证的“绝对零成本”。
@@ -71,6 +73,16 @@ flowchart LR
 
 ## 最快安装
 
+**一次配置，日常只需手机上传。** 安装转写环境后运行 `python scripts/setup.py`，填飞书文件夹，选一次出稿方式。
+
+| 向导选项 | 得到什么 | 需要什么 |
+| --- | --- | --- |
+| **1. 只转写**（新装默认） | 带时间的完整文字稿 | 本地转写环境，无需模型 Key |
+| **2. 本地 AI 纪要** | 完整文字稿和本机生成的纪要草稿 | [Ollama 和 Qwen3](docs/setup-local-summary.md)，无需模型 Key |
+| **3. API 智能纪要** | 完整文字稿和 API 生成的 AI 纪要 | [DeepSeek 或兼容模型服务](docs/setup-api.md) 的 Key |
+
+三种模式的语音识别都在电脑上运行。手机投递和飞书文档归档需要联网。第一条试跑成功后开启后台任务，以后可以随时重跑向导换模式。
+
 ### 方式 A：让 AI 工具帮你安装
 
 把下面这段发给你已经在用的 AI Agent 工具即可。国外的 Claude Code、Codex、龙虾，国产的 WorkBuddy、Trea、Zcode 等，任选一个都可以。
@@ -99,9 +111,9 @@ python scripts/setup_check.py
 向导会让你完成：
 
 1. 粘贴飞书“录音收件箱”和“录音结果”文件夹链接；
-2. 直接使用默认智能纪要，或按需要选择其他场景模板；
-3. 安全输入模型 API Key（默认模型为 `deepseek-flash`，Key 只写本机 `.env`）；
-4. 自动识别当前飞书账号，用已有授权直接给自己发结果消息。
+2. 选择出稿方式。只有 API 纪要会询问 Key，Key 只写本机 `.env`；
+3. 用已有飞书授权识别账号，选择是否给自己发结果消息；
+4. 运行自检后，上传一条短录音，完成首次试跑。
 
 不需要手工截取 folder token，也不需要为了通知创建群机器人 Webhook。
 
@@ -125,7 +137,7 @@ python scripts/setup_check.py
 
 截图来自仓库内的 [脱敏示例纪要](examples/sample-minutes.md)，展示标题、摘要、主题大纲和待办的实际排版。
 
-每条录音会生成两篇独立的飞书文档：
+使用本地或 API 纪要时，每条录音可生成两篇独立的飞书文档。「只转写」只发布文字稿。
 
 ```text
 智能纪要
@@ -187,7 +199,7 @@ python scripts/setup_check.py
 ## 隐私和费用
 
 - 音频转写在本机运行，不上传第三方转写服务。
-- 开启智能纪要后，文字记录会发送给你配置的 LLM API。
+- API 纪要会把文字发给你配置的模型服务。本地 AI 纪要使用电脑里的 Ollama。
 - 不需要 AI 纪要时，可把 `summary_enabled` 设为 `false`。
 - API Key 只放 `.env`，不要粘进聊天、截图、README 或 `config.json`。
 - 纪要默认使用配置项 `summary_model: deepseek-flash`。调用费用随服务商、模型和文本长度而变化。
@@ -210,11 +222,13 @@ python scripts/setup_check.py
 - [飞书文件夹和消息授权](docs/setup-feishu-app.md)
 - [iPhone / Android / 电脑上传](docs/upload-from-phone.md)
 - [DeepSeek API 与 Key](docs/setup-api.md)
+- [Ollama 本地 AI 纪要](docs/setup-local-summary.md)
 - [故障恢复](docs/troubleshooting.md)
 - [转写架构、说话人区分与性能实测](docs/local-transcription.md)
 - [纪要模板](prompts/README.md)
 - [结果示例](examples/sample-minutes.md)
 - [AI 录音工作流常见问题](docs/faq.md)
+- [同类工具与使用模式调研](docs/maintainers/workflow-research.md)
 - [独立项目页](https://chenmozhe008.github.io/recording-inbox/)
 
 ## 项目边界

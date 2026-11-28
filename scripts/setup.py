@@ -12,15 +12,15 @@ from pathlib import Path
 from typing import Any
 
 from common import (
-    SUMMARY_TEMPLATES,
     atomic_write_json,
     current_user_open_id,
     folder_token_from,
     load_dotenv,
 )
+from local_summary import local_model, summary_mode
 
 ROOT = Path(__file__).resolve().parents[1]
-TEMPLATES = {str(index): template for index, template in enumerate(SUMMARY_TEMPLATES, start=1)}
+MODES = {"1": "transcript", "2": "ollama", "3": "api"}
 
 
 def _usable(value: Any) -> str:
@@ -89,12 +89,41 @@ def write_env_key(key: str, env_name: str = "DEEPSEEK_API_KEY") -> None:
         path.chmod(0o600)
 
 
+def configure_summary(config: dict[str, Any], current_mode: str) -> None:
+    print("\n选择出稿方式，之后可以重新运行向导切换：")
+    print("  1. 只转写（最快开始，无需 API Key）")
+    print("  2. 本地 AI 纪要（Ollama，无需 API Key）")
+    print("  3. API 智能纪要（DeepSeek 或其他兼容服务）")
+    default = next((number for number, mode in MODES.items() if mode == current_mode), "1")
+    while (choice := _ask("出稿方式", default)) not in MODES:
+        print("请输入 1、2 或 3。")
+    mode = MODES[choice]
+    config["summary_enabled"] = mode != "transcript"
+    if mode == "transcript":
+        return
+    config["summary_provider"] = mode
+    if mode == "ollama":
+        model = local_model(config)
+        config["ollama_model"] = model
+        print(f"本地纪要使用 {model}。首次请打开 Ollama，再运行 ollama pull {model}。")
+        print("安装说明见 docs/setup-local-summary.md。")
+        return
+
+    key_env = str(config.get("summary_api_key_env") or "DEEPSEEK_API_KEY")
+    print(f"纪要模型：{config.get('summary_model') or 'deepseek-flash'}。其他 API 和纪要模板可稍后配置。")
+    load_dotenv()
+    if not os.environ.get(key_env):
+        key = getpass.getpass(f"模型 API Key（写入 {key_env}，可留空）：").strip()
+        write_env_key(key, key_env)
+
+
 def main() -> int:
-    print("\nrecording-inbox 配置向导")
+    print("\n录音收件箱 · 配置向导")
     print("密钥只写入本机 .env，不会显示或提交到 GitHub。\n")
 
     config_path = ROOT / "config.json"
-    config = merged_config(_read_json(config_path))
+    existing = _read_json(config_path)
+    config = merged_config(existing)
 
     inbox_default = _usable(config.get("feishu_inbox_folder_link"))
     while True:
@@ -105,43 +134,24 @@ def main() -> int:
     config["feishu_inbox_folder_link"] = inbox
 
     output_default = _usable(config.get("feishu_output_folder_link"))
-    config["feishu_output_folder_link"] = _ask(
-        "飞书“录音结果”文件夹链接（可留空，只保存本地 Markdown）",
-        output_default,
-    )
+    while True:
+        output = _ask("飞书“录音结果”文件夹链接（输入 - 只保存到电脑）", output_default)
+        if not output or output == "-" or folder_token_from(output):
+            break
+        print("请粘贴飞书文件夹完整链接，或输入 -。")
+    config["feishu_output_folder_link"] = "" if output == "-" else output
+    if output == "-":
+        config.pop("feishu_output_folder_token", None)
 
-    summary_enabled = _ask_yes_no(
-        "启用 AI 智能纪要",
-        bool(config.get("summary_enabled", True)),
-    )
-    config["summary_enabled"] = summary_enabled
-    if summary_enabled:
-        current_template = str(config.get("summary_template") or "meeting")
-        reverse = {value: key for key, value in TEMPLATES.items()}
-        print("\n纪要模板（直接回车使用默认推荐）：")
-        for number, template in TEMPLATES.items():
-            print(f"  {number}. {SUMMARY_TEMPLATES[template]}")
-        choice = _ask("选择模板", reverse.get(current_template, "1"))
-        config["summary_template"] = TEMPLATES.get(choice, current_template)
-        config["summary_prompt_file"] = _ask(
-            "自定义提示词文件（可留空）",
-            str(config.get("summary_prompt_file") or ""),
-        )
-        key_env = str(config.get("summary_api_key_env") or "DEEPSEEK_API_KEY")
-        print(
-            "\n模型默认使用 DeepSeek V4 Flash（成本低，单次纪要调用通常只有一两分钱）。"
-            "想要更好的纪要质量可改成 deepseek-v4-pro（价格约 3 倍）；"
-            "已有其他 OpenAI 兼容 API 时，也可稍后按 docs/setup-api.md 修改配置。"
-        )
-        load_dotenv()
-        if not os.environ.get(key_env):
-            key = getpass.getpass(f"模型 API Key（写入 {key_env}，可留空）：").strip()
-            write_env_key(key, key_env)
+    configure_summary(config, summary_mode(existing) if existing else "transcript")
 
-    notify_direct = _ask_yes_no("处理完成后直接发飞书消息给自己", True)
-    config["feishu_notify_mode"] = "direct" if notify_direct else "off"
-    config["feishu_notify_user_id"] = "auto"
-    if notify_direct:
+    prior_notify = str(config.get("feishu_notify_mode") or "direct").lower()
+    if prior_notify == "webhook":
+        config["feishu_notify_mode"] = "webhook" if _ask_yes_no("保留现有飞书群通知") else "off"
+    else:
+        notify_direct = _ask_yes_no("处理完成后直接发飞书消息给自己", prior_notify == "direct")
+        config["feishu_notify_mode"] = "direct" if notify_direct else "off"
+    if config["feishu_notify_mode"] == "direct":
         detected = current_user_open_id(config)
         if detected:
             print("✅ 已自动识别当前飞书账号。")

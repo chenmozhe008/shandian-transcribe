@@ -74,6 +74,8 @@ python3 scripts/setup.py
 
 向导中直接粘贴浏览器地址栏的完整文件夹链接。
 
+新装默认「只转写」，直接回车就能选中。也可选「本地 AI 纪要」（[Ollama](setup-local-summary.md)）或「API 智能纪要」。以后重跑向导即可切换。
+
 ## 6. 自检和首次试跑
 
 ```bash
@@ -87,7 +89,7 @@ python3 scripts/run.py
 首次试跑前，往“录音收件箱”上传一条 30 秒以上、能听清人声的录音。成功标志：
 
 - `output/minutes/` 出现 Markdown；
-- “录音结果”文件夹出现两篇飞书文档；
+- “录音结果”文件夹出现文字稿，纪要模式还会生成智能纪要；
 - 当前飞书账号收到完成消息；
 - `data/tasks/<录音>/status.json` 为 `published`。
 

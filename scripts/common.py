@@ -320,7 +320,7 @@ def _notification_markdown(
             f"{error[:300]}\n\n"
             "可查看状态和日志后重试；如急用，可先使用飞书妙记。"
         )
-    lines = [f"**录音转写和智能纪要已完成：{title}**"]
+    lines = [f"**录音处理已完成：{title}**"]
     if doc_url:
         lines += ["", f"[打开智能纪要]({doc_url})"]
     if transcript_url:
@@ -390,7 +390,7 @@ def _send_webhook_notification(
             actions: list[dict[str, Any]] = []
         else:
             header = {"template": "green",
-                      "title": {"tag": "plain_text", "content": "🎙️ 新录音纪要已生成"}}
+                      "title": {"tag": "plain_text", "content": "🎙️ 录音处理已完成"}}
             lines = [f"**{title}**"]
             if local_path:
                 lines += ["", f"本地已保存：{local_path}"]
@@ -398,7 +398,6 @@ def _send_webhook_notification(
             transcript_url = document_url_from_result(config, transcript_doc_result)
             actions = []
             if doc_url or transcript_url:
-                lines += ["", "智能纪要和文字稿已分别整理好："]
                 buttons = []
                 if doc_url:
                     buttons.append({

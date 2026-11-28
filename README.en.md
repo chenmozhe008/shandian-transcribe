@@ -1,6 +1,6 @@
 [简体中文](README.md) | **English**
 
-# recording-inbox - open-source AI recording workflow
+# recording-inbox — local audio transcription and automatic meeting notes
 
 Upload a recording and let the workflow finish it: audio from a phone or computer enters Feishu/Lark Drive, then a Mac or Windows PC runs local speech-to-text, creates structured AI meeting notes and a separate full transcript, publishes both documents, and sends you one result message with both links.
 
@@ -22,7 +22,7 @@ Recording is easy. The repetitive work starts afterwards: moving files, waiting 
 | One inbox for every device | iPhone, Android, downloaded chat audio, and desktop files enter the same Feishu Drive folder |
 | Good by default, flexible by scenario | The recommended default uses the mature general notes format; nine optional scenario templates and custom prompts are available |
 | Restart-safe automation | Resumes after shutdowns or interruptions and avoids duplicate transcription and duplicate documents |
-| Controlled privacy and cost | Audio transcription stays local; transcript text reaches an external API only when AI notes are enabled |
+| Controlled privacy and cost | Audio transcription stays local; choose local notes or send text to your chosen API |
 | AI-tool-friendly setup | Use the coding AI tool you already have to follow the installation guide and run checks |
 
 Local transcription is not billed per minute. The default notes model ID is `deepseek-flash`. You can select any OpenAI-compatible Chat Completions provider. Notes API costs depend on the provider, model, and transcript length.
@@ -101,7 +101,7 @@ The two-document result is meant to support both fast review and careful verific
 
 ## Privacy
 
-Transcription runs locally. If AI notes are enabled, transcript text is sent to the OpenAI-compatible API you configure. API keys stay in the local `.env` file and must never be committed.
+Transcription runs locally. In setup, choose **Transcript only** (default for new installs), **Local AI notes** with [Ollama](docs/setup-local-summary.md), or **API notes** with your own OpenAI-compatible provider. Only API notes need a model key. Feishu/Lark remains the upload and publishing channel. API keys stay in the local `.env` file and must never be committed.
 
 ## Scope
 

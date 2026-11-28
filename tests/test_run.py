@@ -18,6 +18,26 @@ import transcribe  # noqa: E402
 
 
 class RunTests(unittest.TestCase):
+    def test_transcript_only_publishes_one_document(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            task = base / "task"
+            task.mkdir()
+            common.atomic_write_json(task / "manifest.json", {"title": "测试录音"})
+            (task / "transcript.txt").write_text("今天讨论方案。", encoding="utf-8")
+            config = {"summary_enabled": False, "output_dir": str(base / "output")}
+            with patch.object(minutes, "call_llm") as cloud, \
+                 patch.object(run, "configured_folder", return_value="folder"), \
+                 patch.object(run, "import_markdown_as_docx", return_value={"data": {}}) as importer, \
+                 patch.object(run, "notify_feishu", return_value=True):
+                self.assertTrue(minutes.generate_minutes(task, config))
+                self.assertTrue(run.publish_task(task, config))
+            cloud.assert_not_called()
+            importer.assert_called_once()
+            self.assertEqual(len(list((base / "output").glob("*.md"))), 1)
+            self.assertIn("文字稿", common.read_status(task)["local_output"])
+            self.assertTrue(common.read_status(task)["summary_skipped"])
+
     def test_funasr_starts_one_worker_with_optional_acceleration(self) -> None:
         task = Path("task")
         model = "models/campplus.onnx"

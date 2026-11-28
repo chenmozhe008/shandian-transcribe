@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""智能纪要：把逐字稿交给 LLM（默认 DeepSeek，任何 OpenAI 兼容接口都行）生成 Markdown 纪要。
+"""按出稿方式跳过纪要，或用本机 Ollama / 兼容 API 生成 Markdown。
 
-- API key 放项目根目录 .env 的 DEEPSEEK_API_KEY（永不入 git）；
+- 只有 API 模式需要 Key，保存在项目根目录 .env；
 - config.summary_enabled = false 时跳过纪要，只保留逐字稿；
 - 输出直接要 Markdown 而不是 JSON——省去 schema 校验，读者好改提示词。
 """
@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from common import atomic_write_json, log, resolve_path, update_status
+from local_summary import local_model, summarize_locally, summary_mode
 from metrics import mark_stage_started, record_stage_finished
 
 PROMPT_TEMPLATE = """你是中文会议纪要助手，请严格对标飞书妙记「智能纪要」的风格，但保持开源版轻量、可读。
@@ -283,35 +284,24 @@ def generate_minutes(task_dir: Path, config: dict[str, Any]) -> bool:
     manifest = json.loads((task_dir / "manifest.json").read_text(encoding="utf-8"))
     transcript = (task_dir / "transcript.txt").read_text(encoding="utf-8")
 
-    if not bool(config.get("summary_enabled", True)):
-        # 不要纪要：直接把逐字稿包装成产物
-        (task_dir / "minutes.md").write_text(
-            f"# {manifest['title']}\n\n## 逐字稿\n\n{transcript}", encoding="utf-8",
-        )
-        update_status(task_dir, "minutes_ready", "纪要已跳过（summary_enabled=false），仅逐字稿。")
-        return True
-
+    mode = summary_mode(config)
     key_env = str(config.get("summary_api_key_env") or "DEEPSEEK_API_KEY")
-    if not os.environ.get(key_env, "").strip():
-        # 没配 key 不算失败——失败态会被 launchd 每 3 分钟重试，永远卡在这里。
-        # 降级为只出文字记录，让闭环照样走完；想要智能纪要的用户看提示补 key 即可。
-        (task_dir / "minutes.md").write_text(
-            f"# {manifest['title']}\n\n"
-            f"> 未配置 {key_env}（写在项目根目录 .env 里），"
-            "本次只输出文字记录，没有智能纪要。\n\n"
-            f"## 文字记录\n\n{transcript}",
-            encoding="utf-8",
-        )
-        update_status(task_dir, "minutes_ready", "未配置 DEEPSEEK_API_KEY，已跳过智能纪要，仅输出文字记录。")
+    missing_key = mode == "api" and not os.environ.get(key_env, "").strip()
+    if mode == "transcript" or missing_key:
+        message = f"未配置 {key_env}，仅发布文字稿。" if missing_key else "文字稿已就绪。"
+        update_status(task_dir, "minutes_ready", message, summary_skipped=True)
         return True
 
     update_status(task_dir, "summarizing", "正在生成智能纪要。")
     mark_stage_started(task_dir, "summary")
     try:
-        summary = call_llm(
-            build_prompt(manifest, transcript, config),
-            config,
-        )
+        prompt = build_prompt(manifest, transcript, config)
+        if mode == "ollama":
+            summary = summarize_locally(prompt, config)
+        elif mode == "api":
+            summary = call_llm(prompt, config)
+        else:
+            raise RuntimeError(f"未知纪要模式：{mode}。请重新运行配置向导。")
     except Exception as exc:
         update_status(task_dir, "minutes_failed", str(exc)[:300], error=str(exc)[:800])
         return False
@@ -324,10 +314,17 @@ def generate_minutes(task_dir: Path, config: dict[str, Any]) -> bool:
     summary = ensure_h1(summary, generated_title)
     summary = suppress_single_speaker_labels(summary, transcript)
     summary = neutralize_summary_speaker_numbers(summary)
+    if mode == "ollama":
+        heading, _, body = summary.partition("\n")
+        summary = (
+            f"{heading}\n\n> 本地 AI 生成的纪要草稿。请对照文字稿核对待办、负责人和决策。"
+            f"\n\n{body.lstrip()}\n"
+        )
     # 文字稿由发布阶段单独生成、单独导入飞书；纪要文件只承载可快速阅读的内容。
     (task_dir / "minutes.md").write_text(summary, encoding="utf-8")
-    update_status(task_dir, "minutes_ready", "智能纪要已生成。", display_title=generated_title)
-    record_stage_finished(task_dir, config, "summary", backend=str(config.get("summary_model", "deepseek-flash")))
+    update_status(task_dir, "minutes_ready", "智能纪要已生成。", display_title=generated_title, summary_skipped=False)
+    model = local_model(config) if mode == "ollama" else str(config.get("summary_model", "deepseek-flash"))
+    record_stage_finished(task_dir, config, "summary", backend=model)
     return True
 
 

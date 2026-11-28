@@ -65,6 +65,7 @@ def publish_task(task_dir: Path, config: dict[str, Any]) -> bool:
     minutes_path = task_dir / "minutes.md"
     transcript_path = task_dir / "transcript.txt"
     status = read_status(task_dir)
+    publish_minutes = not status.get("summary_skipped", not config.get("summary_enabled", True))
     title = str(status.get("display_title") or manifest["title"])
     day = datetime.now().strftime("%Y-%m-%d")
     transcript_doc_path = task_dir / "transcript.md"
@@ -78,8 +79,10 @@ def publish_task(task_dir: Path, config: dict[str, Any]) -> bool:
     output_dir.mkdir(parents=True, exist_ok=True)
     local_path = output_dir / f"{day} {title} - 智能纪要.md"
     local_transcript_path = output_dir / f"{day} {title} - 文字稿.md"
-    shutil.copyfile(minutes_path, local_path)
+    if publish_minutes:
+        shutil.copyfile(minutes_path, local_path)
     shutil.copyfile(transcript_doc_path, local_transcript_path)
+    primary_path = local_path if publish_minutes else local_transcript_path
 
     # 2) 飞书在线文档（可选）：先发文字稿，纪要再反链到它；每一步都记状态，重试不重复建稿。
     folder_token = configured_folder(config, "output")
@@ -91,12 +94,11 @@ def publish_task(task_dir: Path, config: dict[str, Any]) -> bool:
                 transcript_result = import_markdown_as_docx(
                     config, transcript_doc_path, f"{day} 文字稿：{title}", folder_token,
                 )
-                update_status(
-                    task_dir, "minutes_ready", "文字稿已发布，正在发布智能纪要。",
-                    feishu_transcript_import=transcript_result.get("data", {}),
-                )
+                message = "文字稿已发布，正在发布智能纪要。" if publish_minutes else "文字稿已发布。"
+                update_status(task_dir, "minutes_ready", message,
+                              feishu_transcript_import=transcript_result.get("data", {}))
             transcript_url = document_url_from_result(config, transcript_result)
-            if not status.get("feishu_import"):
+            if publish_minutes and not status.get("feishu_import"):
                 minutes_publish_path = task_dir / "minutes-publish.md"
                 minutes_publish_path.write_text(
                     append_transcript_link(minutes_path.read_text(encoding="utf-8"), transcript_url),
@@ -109,17 +111,18 @@ def publish_task(task_dir: Path, config: dict[str, Any]) -> bool:
             update_status(task_dir, "publish_failed", f"飞书文档导入失败：{exc}"[:300])
             return False
 
-    log(f"完成：{title} -> {local_path.name} / {local_transcript_path.name}")
+    outputs = f"{local_path.name} / {local_transcript_path.name}" if publish_minutes else local_transcript_path.name
+    log(f"完成：{title} -> {outputs}")
     update_status(
         task_dir, "published", "处理完成。",
-        local_output=str(local_path),
+        local_output=str(primary_path),
         local_transcript_output=str(local_transcript_path),
         feishu_import=doc_result.get("data", {}),
         feishu_transcript_import=transcript_result.get("data", {}),
         notification_sent=False,
     )
     notification_sent = notify_feishu(
-        config, title=title, local_path=str(local_path),
+        config, title=title, local_path=str(primary_path),
         doc_result=doc_result, transcript_doc_result=transcript_result,
     )
     if notification_sent:
