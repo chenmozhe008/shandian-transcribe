@@ -43,6 +43,7 @@ For a few occasional recordings, Feishu Minutes is usually simpler. This project
 - iPhone, Android, and desktop upload: https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/upload-from-phone.md
 - Feishu/Lark setup: https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-feishu-app.md
 - Local AI meeting notes setup: https://chenmozhe008.github.io/shandian-transcribe/setup-local-summary/
+- Meeting summarization benchmark and cost guide (DeepSeek Flash and Ollama): https://chenmozhe008.github.io/shandian-transcribe/summary-benchmark/
 - API and key security: https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-api.md
 - Recovery and troubleshooting: https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/troubleshooting.md
 - Maintainer validation evidence and remaining boundaries: https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/maintainers/validation.md
