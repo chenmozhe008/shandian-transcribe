@@ -1,0 +1,47 @@
+---
+layout: default
+title: FunASR 本地转写、说话人区分与性能实测
+description: recording-inbox 的 SenseVoice、FSMN-VAD、CAM++ 和 ONNX Runtime 如何处理中文多人录音，以及可核验的实测数据、任务恢复和隐私边界。
+permalink: /local-transcription/
+last_modified_at: 2026-11-28
+---
+
+# FunASR 本地转写、说话人区分与性能实测
+
+recording-inbox 把录完的会议、访谈和课程音频转成带时间戳的文字稿。电脑从飞书云盘取文件，在 macOS 或 Windows 上运行 FunASR；配置纪要服务后，文字稿再用于生成纪要。
+
+## 转写如何运行
+
+| 环节 | 实现 |
+| --- | --- |
+| 接收录音 | 默认每 3 分钟检查飞书收件箱。下载成功后创建本地任务包，按飞书文件标识记录已接收文件。 |
+| 检出人声与识别 | FSMN-VAD 检出语音区间，SenseVoiceSmall 在本机识别。新装依赖基线为 FunASR 1.3.10、ModelScope 1.37.1。 |
+| 说话人区分 | CAM++ 提取语音片段的声纹向量，由 FunASR 聚类并给段落分配编号。标签表示该任务内的不同声音，重叠发言、短插话和远距离拾音可能影响归属。 |
+| 加速与回退 | 正常路径省去独立的 Python 导入进程和提前转 WAV。可选的 ONNX Runtime 使用同权重的 FP32 CAM++，首批向量与 PyTorch 对照。缺依赖、缺权重、对照不符或推理失败时使用 PyTorch。 |
+| 本地产物 | 人读的 `transcript.txt` 与机器读的 `transcript.json`，包含段落时间、说话人标签和文本。可配置 whisper.cpp 作为转写后备，其输出使用单一说话人标签。 |
+| 纪要和恢复 | 意外退出后按 `status.json` 回到未完成的阶段。启用纪要后，文字由选定的 OpenAI Chat Completions 兼容服务整理。飞书发布按文档分别记录进度，通知失败时可单独重试。 |
+
+相关源码见 [转写入口及回退](https://github.com/chenmozhe008/recording-inbox/blob/master/scripts/transcribe.py)、[FunASR 工作进程](https://github.com/chenmozhe008/recording-inbox/blob/master/scripts/transcribe_funasr.py)、[任务调度与发布](https://github.com/chenmozhe008/recording-inbox/blob/master/scripts/run.py)。
+
+## 真实多人中文会议实测
+
+2026 年 11 月 28 日在 Apple M2 Mac 上，用同一段 150 秒 AISHELL-4 中文会议对比开源版更新前后的本地任务入口。取 `L_R004S01C01` 中 165–315 秒的单通道音频，输入为 16 kHz PCM WAV。模型已缓存，计时从任务转写入口到 `transcript_ready`，包括模型加载和稿件写入。
+
+| 配置 | 用时 |
+| --- | ---: |
+| 更新前，默认配置 | 83.8 秒 |
+| 更新后，默认配置 | 48.8 秒 |
+| 更新后，ONNX CAM++，识别 1 线程、分人 4 线程 | 21.8 秒，复跑 22.7 秒 |
+| 上述加速配置故意指定缺失的 ONNX 模型 | 30.2 秒，自动回退并生成文字稿 |
+
+这四种配置的 TXT 和 JSON 逐字节一致，包括断句、时间戳和说话人标签。人工标注有 3 人，四种配置均输出 4 个标签，说明本样本仍有分人错误。配置、处理负载、音频和模型缓存都会影响耗时。飞书下载、轮询等待、纪要生成和回传不在计时内。三平台 CI 验证代码和模拟工作流，真机性能数据来自上述 Mac。
+
+[AISHELL-4 公开语料](https://www.openslr.org/111/) · [加速改动 bcc56da](https://github.com/chenmozhe008/recording-inbox/commit/bcc56daebebddd2d8a5d31dffb209fa3a583f500) · [验证矩阵](https://github.com/chenmozhe008/recording-inbox/blob/master/docs/maintainers/validation.md)
+
+## 安装、升级与数据去向
+
+已有 Git 克隆可以用 `git pull --ff-only` 更新，继续使用原来的 `config.json` 和 ASR 虚拟环境。新装用户可按平台指南从 GitHub 主分支安装。可选 ONNX 加速的安装和配置写在 macOS 指南里。
+
+音频上传至飞书云盘后，由处理电脑下载并在本机转写。开启智能纪要时，文字会发给选定的模型服务。把 `summary_enabled` 设为 `false` 可跳过 LLM 调用，飞书接收与文档发布仍由对应配置决定。
+
+[macOS 安装和加速](https://github.com/chenmozhe008/recording-inbox/blob/master/docs/setup-macos.md) · [Windows 安装](https://github.com/chenmozhe008/recording-inbox/blob/master/docs/setup-windows.md) · [项目常见问题](https://chenmozhe008.github.io/recording-inbox/faq/)

@@ -11,6 +11,8 @@ Upload a recording and let the workflow finish it: audio from a phone or compute
 
 Recording is easy. The repetitive work starts afterwards: moving files, waiting for transcription, extracting decisions and action items, naming the result, and putting it back where the team works. `recording-inbox` turns those steps into one restart-safe workflow.
 
+**November 2026 transcription update.** On an Apple M2 Mac, the current source processed the same 150-second Mandarin meeting in 48.8 seconds by default, down from 83.8 seconds. Optional CAM++ ONNX acceleration with tuned CPU threads took about 22–23 seconds. Transcript text, timestamps, and speaker labels matched across runs. [Architecture, benchmark setup, and results](docs/local-transcription.md)
+
 ## Why use it?
 
 | Benefit | What it changes |
@@ -23,7 +25,7 @@ Recording is easy. The repetitive work starts afterwards: moving files, waiting 
 | Controlled privacy and cost | Audio transcription stays local; transcript text reaches an external API only when AI notes are enabled |
 | AI-tool-friendly setup | Use the coding AI tool you already have to follow the installation guide and run checks |
 
-Local transcription is not billed per minute. DeepSeek V4 Flash is the default for notes: it costs a third of Pro, and a typical minutes call runs to just a cent or two. Switch `summary_model` to `deepseek-v4-pro` for better summaries — same API, same call, config change only. Any OpenAI-compatible Chat Completions provider can be configured. Computer usage and API calls can still have a cost; the project does not promise absolute zero cost.
+Local transcription is not billed per minute. The default notes model ID is `deepseek-flash`. You can select any OpenAI-compatible Chat Completions provider. Notes API costs depend on the provider, model, and transcript length.
 
 ## Good fits
 
@@ -74,6 +76,8 @@ Manual guides:
 - [Windows 10/11](docs/setup-windows.md)
 - [Phone and desktop upload](docs/upload-from-phone.md)
 - [FAQ](docs/faq.md)
+
+The setup guides use the current `master` source. Existing Git installations can update with `git pull --ff-only` and keep their local configuration. [Releases](https://github.com/chenmozhe008/recording-inbox/releases) contains versioned source snapshots.
 - [Project landing page](https://chenmozhe008.github.io/recording-inbox/)
 
 Depending on the Feishu version, Cloud Drive may be called Cloud Docs and the upload button may appear as `+`. Open the inbox folder and choose Upload File.

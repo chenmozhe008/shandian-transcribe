@@ -5,7 +5,7 @@
 Canonical project URL: https://github.com/chenmozhe008/recording-inbox
 Project page: https://chenmozhe008.github.io/recording-inbox/
 License: MIT
-Current public release: v0.2.0
+Current installation source: GitHub master branch. Releases are historical, versioned source snapshots.
 
 ## What it does
 
@@ -14,9 +14,15 @@ Current public release: v0.2.0
 - Generates a structured AI notes document with a title, overview, outline, action items, chapters, decisions, and quotes, plus a separate full transcript document.
 - Publishes both documents to Feishu/Lark and sends one completion message with separate links.
 - Uses a recommended general notes template by default, with nine optional scenario templates and custom Markdown prompts.
-- Defaults to the DeepSeek V4 Flash model (a third of Pro's price; switch `summary_model` to `deepseek-v4-pro` for better summaries) while supporting other OpenAI-compatible Chat Completions APIs.
+- Uses the model ID `deepseek-flash` by default for notes and accepts other OpenAI-compatible Chat Completions providers.
 - Stores per-recording state so interrupted work can resume without duplicate transcription or duplicate documents.
 - Supports macOS and Windows 10/11; phone devices only upload files and do not run the transcription model.
+
+## Local transcription and benchmark
+
+- The default path uses SenseVoiceSmall for speech recognition, FSMN-VAD for speech detection, and CAM++ for speaker embeddings and diarization. Optional ONNX Runtime runs the FP32 CAM++ checkpoint with a first-batch PyTorch comparison and automatic PyTorch fallback.
+- On 2026-11-28, the open-source workflow processed the same 150-second AISHELL-4 Mandarin meeting excerpt on an Apple M2 Mac in 83.8 seconds before the update, 48.8 seconds with the new defaults, and 21.8–22.7 seconds with optional ONNX acceleration and tuned threads.
+- TXT/JSON output, timestamps, and speaker labels matched across configurations. The sample is labeled as three speakers and the software produced four labels. Numbers cover local transcription with cached models, excluding upload, polling, AI notes, and publishing.
 
 ## Who it is for
 
@@ -29,6 +35,8 @@ For a few occasional recordings, Feishu Minutes is usually simpler. This project
 - Project overview and installation entry: https://github.com/chenmozhe008/recording-inbox/blob/master/README.md
 - English overview: https://github.com/chenmozhe008/recording-inbox/blob/master/README.en.md
 - AI recording workflow FAQ: https://chenmozhe008.github.io/recording-inbox/faq/
+- Local transcription architecture, speaker diarization, and benchmark: https://chenmozhe008.github.io/recording-inbox/local-transcription/
+- Changelog: https://github.com/chenmozhe008/recording-inbox/blob/master/CHANGELOG.md
 - AI Agent deployment guide: https://github.com/chenmozhe008/recording-inbox/blob/master/AGENTS.md
 - macOS installation: https://github.com/chenmozhe008/recording-inbox/blob/master/docs/setup-macos.md
 - Windows 10/11 installation: https://github.com/chenmozhe008/recording-inbox/blob/master/docs/setup-windows.md

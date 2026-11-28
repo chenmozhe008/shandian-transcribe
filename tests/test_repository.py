@@ -82,6 +82,7 @@ class RepositoryTests(unittest.TestCase):
             "docs/llms.txt",
             "docs/index.md",
             "docs/faq.md",
+            "docs/local-transcription.md",
             "docs/robots.txt",
             "docs/indexnow-4f9b99d47fb3f1286004a87f75b94062.txt",
             "docs/_config.yml",
@@ -133,7 +134,10 @@ class RepositoryTests(unittest.TestCase):
         payload = json.loads(match.group(1))
         self.assertEqual(payload["@type"], "SoftwareSourceCode")
         self.assertEqual(payload["codeRepository"], "https://github.com/chenmozhe008/recording-inbox")
-        self.assertEqual(payload["softwareVersion"], "0.2.0")
+        self.assertEqual(
+            payload["hasPart"]["url"],
+            "https://chenmozhe008.github.io/recording-inbox/local-transcription/",
+        )
 
 
 if __name__ == "__main__":
