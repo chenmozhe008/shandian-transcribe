@@ -1,6 +1,6 @@
 # 闪电录音转写 / Shandian Transcribe
 
-> 闪电录音转写是一套开源、可自部署的 AI 录音工作流。用户把 iPhone、Android 或电脑里的录音上传到飞书“录音收件箱”，Mac 或 Windows 自动使用 FunASR / SenseVoice 在本地完成录音转文字，按设置归档完整文字稿，或同时生成智能纪要，并发送完成通知。
+> 闪电录音转写是开源 AI 录音工作流。手机或电脑上传录音到飞书收件箱，Mac 或 Windows 免费在本地转写，生成带时间戳和说话人编号的文字稿。智能纪要可接 DeepSeek 等 API，也可用 Ollama 本地模型生成草稿。
 
 Canonical project URL: https://github.com/chenmozhe008/shandian-transcribe
 Project page: https://chenmozhe008.github.io/shandian-transcribe/
