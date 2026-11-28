@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Windows Task Scheduler launcher.
 
-Run this file with pythonw.exe to execute scripts/run.py silently every minute.
+Run this file with pythonw.exe to execute scripts/run.py silently on each scheduled tick.
 It also works on macOS/Linux, but launchd/cron is usually better there.
 """
 
@@ -58,8 +58,14 @@ def main() -> int:
         }
         if os.name == "nt":
             kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-        subprocess.run([_python_for_child(), str(ROOT / "scripts" / "run.py")], **kwargs)
-    return 0
+        try:
+            result = subprocess.run([_python_for_child(), str(ROOT / "scripts" / "run.py")], **kwargs)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            print(f"Scheduler launch failed: {exc}", file=err)
+            return 1
+        if result.returncode:
+            print(f"Workflow exited with code {result.returncode}.", file=err)
+        return result.returncode
 
 
 if __name__ == "__main__":

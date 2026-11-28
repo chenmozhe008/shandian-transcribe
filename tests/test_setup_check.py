@@ -55,6 +55,30 @@ class SetupCheckTests(unittest.TestCase):
         self.assertNotIn("lark-cli 已安装", text)
         self.assertNotIn("DEEPSEEK_API_KEY", text)
 
+    def test_preflight_requires_user_access_to_the_inbox(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "config.json").write_text(
+                '{"feishu_inbox_folder_link":"inbox-demo","summary_enabled":false,"feishu_notify_mode":"off"}',
+                encoding="utf-8",
+            )
+            for authorized in (False, True):
+                output = io.StringIO()
+                auth = {"identities": {"user": {"available": authorized}}}
+                with self.subTest(authorized=authorized), contextlib.redirect_stdout(output), \
+                     mock.patch.object(setup_check, "ROOT", root), \
+                     mock.patch.object(setup_check.shutil, "which", return_value="available"), \
+                     mock.patch.object(setup_check, "lark_auth_status", return_value=auth), \
+                     mock.patch.object(setup_check, "lark_json", side_effect=RuntimeError("forbidden")) as drive, \
+                     mock.patch.object(setup_check, "read_asr_versions", return_value={"funasr": "1.3.10"}):
+                    self.assertEqual(setup_check.main([]), 1)
+                    if authorized:
+                        self.assertIn("录音收件箱", output.getvalue())
+                        self.assertIn("inbox-demo", drive.call_args.args[1])
+                    else:
+                        self.assertIn("完成授权", output.getvalue())
+                        drive.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

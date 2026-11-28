@@ -229,19 +229,22 @@ def ensure_h1(markdown: str, title: str) -> str:
     return f"# {title}\n\n{stripped}"
 
 
+class SummaryTruncatedError(RuntimeError):
+    """The provider ran out of output budget before completing the notes."""
+
+
 def call_llm(prompt: str, config: dict[str, Any]) -> str:
     key_env = str(config.get("summary_api_key_env") or "DEEPSEEK_API_KEY")
     api_key = os.environ.get(key_env, "").strip()
     if not api_key:
         raise RuntimeError(f"缺少 {key_env}（写在项目根目录 .env 里）")
     base_url = str(config.get("summary_api_base", "https://api.deepseek.com")).rstrip("/")
-    # 默认 Flash：价格是 Pro 的 1/3，纪要场景实测够用。想要更强的整理质量，
-    # 在 config.json 把 summary_model 改成 "deepseek-v4-pro" 即可，接口和调用方式完全一样。
     model = str(config.get("summary_model", "deepseek-flash"))
+    max_tokens = int(config.get("summary_max_tokens", 7000))
     body = {
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
-        "max_tokens": 7000,
+        "max_tokens": max_tokens,
         "stream": False,
     }
     request = urllib.request.Request(
@@ -262,7 +265,13 @@ def call_llm(prompt: str, config: dict[str, Any]) -> str:
                 context=system_ssl_context(),
             ) as response:
                 payload = json.loads(response.read().decode("utf-8"))
-            content = str(payload["choices"][0]["message"]["content"]).strip()
+            choice = payload["choices"][0]
+            if choice.get("finish_reason") == "length":
+                raise SummaryTruncatedError(
+                    f"API 纪要未写完（输出上限 {max_tokens} token 或超过上下文限制）。"
+                    "请调整 summary_max_tokens 或缩短录音后手动重试。"
+                )
+            content = str(choice["message"].get("content") or "").strip()
             if content:
                 return content
             last_error = RuntimeError("模型返回空内容")
@@ -289,7 +298,7 @@ def generate_minutes(task_dir: Path, config: dict[str, Any]) -> bool:
     missing_key = mode == "api" and not os.environ.get(key_env, "").strip()
     if mode == "transcript" or missing_key:
         message = f"未配置 {key_env}，仅发布文字稿。" if missing_key else "文字稿已就绪。"
-        update_status(task_dir, "minutes_ready", message, summary_skipped=True)
+        update_status(task_dir, "minutes_ready", message, summary_skipped=True, retryable=True, error=None)
         return True
 
     update_status(task_dir, "summarizing", "正在生成智能纪要。")
@@ -302,6 +311,9 @@ def generate_minutes(task_dir: Path, config: dict[str, Any]) -> bool:
             summary = call_llm(prompt, config)
         else:
             raise RuntimeError(f"未知纪要模式：{mode}。请重新运行配置向导。")
+    except SummaryTruncatedError as exc:
+        update_status(task_dir, "minutes_failed", str(exc), error=str(exc), retryable=False)
+        return False
     except Exception as exc:
         update_status(task_dir, "minutes_failed", str(exc)[:300], error=str(exc)[:800])
         return False
@@ -322,7 +334,8 @@ def generate_minutes(task_dir: Path, config: dict[str, Any]) -> bool:
         )
     # 文字稿由发布阶段单独生成、单独导入飞书；纪要文件只承载可快速阅读的内容。
     (task_dir / "minutes.md").write_text(summary, encoding="utf-8")
-    update_status(task_dir, "minutes_ready", "智能纪要已生成。", display_title=generated_title, summary_skipped=False)
+    update_status(task_dir, "minutes_ready", "智能纪要已生成。", display_title=generated_title,
+                  summary_skipped=False, retryable=True, error=None)
     model = local_model(config) if mode == "ollama" else str(config.get("summary_model", "deepseek-flash"))
     record_stage_finished(task_dir, config, "summary", backend=model)
     return True
@@ -337,3 +350,4 @@ if __name__ == "__main__":
         raise SystemExit("用法：python3 scripts/minutes.py <任务包目录>")
     ok = generate_minutes(resolve_path(sys.argv[1]), load_config())
     log("纪要完成" if ok else "纪要失败")
+    raise SystemExit(0 if ok else 1)

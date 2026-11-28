@@ -1,7 +1,9 @@
 from __future__ import annotations
 
-import sys
+import io
 import json
+import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,10 +14,38 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import minutes  # noqa: E402
 import local_summary  # noqa: E402
-from common import SUMMARY_TEMPLATES  # noqa: E402
+from common import SUMMARY_TEMPLATES, read_status  # noqa: E402
 
 
 class MinutesTests(unittest.TestCase):
+    def test_truncated_api_notes_can_recover_without_retranscribing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            task = Path(tmp)
+            (task / "manifest.json").write_text('{"title": "测试录音"}', encoding="utf-8")
+            source = task / "transcript.txt"
+            source.write_text("今天确认使用方案甲。", encoding="utf-8")
+            config = {"summary_provider": "api", "work_dir": tmp}
+            truncated = {"choices": [{"message": {"content": "半份纪要"}, "finish_reason": "length"}]}
+            complete = {"choices": [{"message": {"content": "# 测试录音\n\n完整纪要"}, "finish_reason": "stop"}]}
+            responses = [io.BytesIO(json.dumps(reply).encode("utf-8")) for reply in (truncated, complete)]
+            with patch.dict(os.environ, {"DEEPSEEK_API_KEY": "fake"}), \
+                 patch.object(minutes.urllib.request, "urlopen", side_effect=responses) as request:
+                self.assertFalse(minutes.generate_minutes(task, config))
+                self.assertEqual(request.call_count, 1)
+                self.assertEqual(json.loads(request.call_args.args[0].data)["max_tokens"], 7000)
+                status = read_status(task)
+                self.assertEqual(status["status"], "minutes_failed")
+                self.assertFalse(status["retryable"])
+                self.assertFalse((task / "minutes.md").exists())
+
+                self.assertTrue(minutes.generate_minutes(task, {**config, "summary_max_tokens": 14000}))
+                self.assertEqual(json.loads(request.call_args.args[0].data)["max_tokens"], 14000)
+            status = read_status(task)
+            self.assertEqual(status["status"], "minutes_ready")
+            self.assertTrue(status["retryable"])
+            self.assertIn("完整纪要", (task / "minutes.md").read_text(encoding="utf-8"))
+            self.assertEqual(source.read_text(encoding="utf-8"), "今天确认使用方案甲。")
+
     def test_ollama_summary_uses_existing_task_output_without_api_key(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             task = Path(tmp)

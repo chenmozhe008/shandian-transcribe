@@ -9,9 +9,16 @@
 ```bash
 brew install git python@3.12 ffmpeg node
 npm install -g @larksuite/cli
+```
+
+从 GitHub 获取源码。使用 Git 时：
+
+```bash
 git clone https://github.com/chenmozhe008/shandian-transcribe.git
 cd shandian-transcribe
 ```
+
+也可以[下载主分支源码 ZIP](https://github.com/chenmozhe008/shandian-transcribe/archive/refs/heads/master.zip)，解压后在终端进入包含 `scripts` 的文件夹。
 
 在项目目录创建转写环境：
 
@@ -46,14 +53,7 @@ lark-cli auth status --json
 
 ## 4. 处理第一条录音
 
-在收件箱上传一条 **30 秒以上、人声清晰**的录音。确认文件出现在飞书文件夹，再回到终端。如果向导已完成自检，可直接执行第二条命令。
-
-```bash
-./asr-venv/bin/python scripts/setup_check.py
-./asr-venv/bin/python scripts/run.py
-```
-
-在项目的 `output/minutes/` 查看生成的文字稿。配置了结果文件夹时，飞书中也会出现对应文档。配置了通知时，处理完成会收到消息。需要排查时，可打开该录音目录下的 `data/tasks/<录音>/status.json` 查看状态。
+按[第一条录音指南](first-recording.md)上传测试、手动试跑并打开文字稿确认。指南包含 macOS 命令以及电脑和飞书的取稿位置。
 
 如需单独检查消息权限，可执行 `./asr-venv/bin/python scripts/setup_check.py --test-notification`。该命令会发送一条真实测试消息。
 

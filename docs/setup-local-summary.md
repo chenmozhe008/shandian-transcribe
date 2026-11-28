@@ -26,11 +26,11 @@ FunASR 负责听音频、识别文字并分配说话人。Ollama 读取已有文
 
 | Apple M2 实测 | 已观察到的结果 |
 | --- | --- |
-| 150 秒 AISHELL-4 中文多人会议 | 默认 SenseVoice 约 65 秒出逐字稿，已加载的 Qwen3 4B Instruct 另用约 47 秒出纪要草稿。 |
+| 150 秒 AISHELL-4 中文多人会议，早期全流程试跑 | 当时的 SenseVoice 配置约 65 秒出逐字稿，已加载的 Qwen3 4B Instruct 另用约 47 秒出纪要草稿。当前转写时间参见转写专项实测。 |
 | 带已知事实的短文字稿 | 模型保留了方案取舍、五千元预算、负责人和截止时间。首次加载模型连同生成约 98 秒，测试模型文件放在外置盘。 |
 | 真实会议草稿核对 | 主要议题被提取出来，但部分建议被误列为已定事项，还出现了原文没有明确交办的补货任务。 |
 
-这两条计时覆盖本机处理，不含飞书上传、轮询和回传。一到两小时录音已有逐字稿速度数据，本地 Ollama 纪要尚未验证同等时长。[转写实测](https://chenmozhe008.github.io/shandian-transcribe/local-transcription/)
+上述计时覆盖本机处理，飞书上传、轮询和回传另计。公开版尚未发布一至两小时录音的本地纪要实测。[转写专项实测](https://chenmozhe008.github.io/shandian-transcribe/local-transcription/)
 
 ## 切换模式或模型
 

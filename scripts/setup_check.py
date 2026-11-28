@@ -143,38 +143,36 @@ def main(argv: list[str] | None = None) -> int:
         "npm install -g @larksuite/cli（见 docs/setup-feishu-app.md）",
     )
     auth_payload: dict = {}
+    user_authorized = False
     if lark_found:
         try:
             auth_payload = lark_auth_status(config)
-            all_ok &= check(
-                "lark-cli 已登录授权", True,
-                "运行 lark-cli auth login --domain drive,docs 完成授权",
-            )
+            user_authorized = bool(auth_payload.get("identities", {}).get("user", {}).get("available"))
         except (RuntimeError, subprocess.SubprocessError, OSError, json.JSONDecodeError):
-            all_ok &= check(
-                "lark-cli 已登录授权", False,
-                "运行 lark-cli auth login --domain drive,docs 完成授权",
-            )
+            pass
+        all_ok &= check("lark-cli 已登录授权", user_authorized,
+                        "运行 lark-cli auth login --domain drive,docs 完成授权")
 
-    # 2.5. 输出目录：只读探测，避免旧 token 到真正发布时才暴露。
-    output_folder = configured_folder(config, "output")
-    if output_folder and lark_found and auth_payload:
+    # Only read the first item to verify that the authorized user can open each folder.
+    for name, label in (("inbox", "录音收件箱"), ("output", "录音结果")):
+        folder_token = configured_folder(config, name)
+        if not folder_token:
+            if name == "output":
+                print("   未配置飞书“录音结果”文件夹，文字稿保存在本机。")
+            continue
+        if not user_authorized:
+            continue
+        accessible = False
         try:
             lark_json(config, [
                 "drive", "files", "list", "--as", "user",
-                "--folder-token", output_folder, "--page-size", "1",
+                "--folder-token", folder_token, "--page-size", "1",
             ], timeout=30)
-            all_ok &= check("飞书“录音结果”文件夹可访问", True)
+            accessible = True
         except (RuntimeError, subprocess.SubprocessError, OSError, json.JSONDecodeError):
-            all_ok &= check(
-                "飞书“录音结果”文件夹可访问", False,
-                "录音结果文件夹可能已删除或无权限；重新运行 python scripts/setup.py 选择有效文件夹",
-            )
-    elif output_folder:
-        warn("尚未验证飞书“录音结果”文件夹", False, "先完成 lark-cli 登录授权后重新运行自检")
-    else:
-        warn("未配置飞书“录音结果”文件夹（仅保存本地 Markdown）", False,
-             "需要飞书双文档归档时，重新运行 python scripts/setup.py 配置录音结果文件夹")
+            pass
+        all_ok &= check(f"飞书“{label}”文件夹可访问", accessible,
+                        "检查当前授权账号的文件夹权限、网络与向导中填写的链接")
 
     # 3. 飞书通知：新安装默认直达当前账号；Webhook 仅兼容旧配置
     notify_mode = str(config.get("feishu_notify_mode", "")).strip().lower()
@@ -262,11 +260,11 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(f"{WARN}FunASR 不可用（请按 requirements/asr-macos.txt 或 asr-windows.txt 安装）")
     if whisper_ok:
-        model = str(config.get("executables", {}).get("whisper_model", ""))
-        whisper_ok = check(
-            "whisper.cpp 模型已配置", bool(model) and Path(model).expanduser().is_file(),
-            "下载 ggml 模型并填到 executables.whisper_model",
-        )
+        model = str(config.get("executables", {}).get("whisper_model", "")).strip()
+        whisper_ok = bool(model) and resolve_path(model).is_file()
+        report = warn if funasr_ok else check
+        report("whisper.cpp 备用模型已配置", whisper_ok,
+               "如需备用转写，下载 ggml 模型并填到 executables.whisper_model")
     else:
         print(f"{WARN}whisper.cpp 不可用（brew install whisper-cpp）")
     all_ok &= check(
@@ -315,7 +313,7 @@ def main(argv: list[str] | None = None) -> int:
             sent = notify_feishu(config, title="闪电录音转写 通知测试")
             if not check("飞书测试消息发送成功", sent, "检查消息权限和通知配置"):
                 return 1
-        print(f"{OK} 环境就绪。跑一次试试：python3 scripts/run.py")
+        print(f"{OK} 环境就绪。上传第一条测试录音后，用当前虚拟环境的 Python 运行 scripts/run.py。")
         return 0
     print(f"{FAIL} 还有缺项，按上面的提示逐条补齐后重跑本脚本。")
     return 1

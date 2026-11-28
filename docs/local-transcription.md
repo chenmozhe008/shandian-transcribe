@@ -19,7 +19,7 @@ last_modified_at: 2026-11-28
 | 说话人区分 | CAM++ 提取语音片段的声纹向量，由 FunASR 聚类并给段落分配编号。标签表示该任务内的不同声音，重叠发言、短插话和远距离拾音可能影响归属。 |
 | 加速与回退 | 正常路径省去独立的 Python 导入进程和提前转 WAV。可选的 ONNX Runtime 使用同权重的 FP32 CAM++，首批向量与 PyTorch 对照。缺依赖、缺权重、对照不符或推理失败时使用 PyTorch。 |
 | 本地产物 | 人读的 `transcript.txt` 与机器读的 `transcript.json`，包含段落时间、说话人标签和文本。可配置 whisper.cpp 作为转写后备，其输出使用单一说话人标签。 |
-| 纪要和恢复 | 意外退出后按 `status.json` 回到未完成的阶段。启用纪要后，文字由选定的 OpenAI Chat Completions 兼容服务整理。飞书发布按文档分别记录进度，通知失败时可单独重试。 |
+| 纪要和恢复 | 意外退出后按 `status.json` 回到未完成的阶段。启用纪要后，可在本机用 Ollama 整理，或调用 OpenAI Chat Completions 兼容 API。飞书发布按文档分别记录进度，通知失败时可单独重试。 |
 
 相关源码见 [转写入口及回退](https://github.com/chenmozhe008/shandian-transcribe/blob/master/scripts/transcribe.py)、[FunASR 工作进程](https://github.com/chenmozhe008/shandian-transcribe/blob/master/scripts/transcribe_funasr.py)、[任务调度与发布](https://github.com/chenmozhe008/shandian-transcribe/blob/master/scripts/run.py)。
 
@@ -70,13 +70,13 @@ last_modified_at: 2026-11-28
 ./asr-venv/bin/python -m pip install onnxruntime
 ```
 
-在配置向导完成后，将以下字段合并到 `config.json`。示例中的模型路径相对于项目目录。
+在配置向导完成后，将以下字段合并到 `config.json`。这里使用上文约 22–23 秒测试在 Apple M2 上采用的线程配置，模型路径相对于项目目录。
 
 ```json
 {
   "local_asr": {
-    "funasr_cpu_threads": 0,
-    "funasr_speaker_cpu_threads": 0,
+    "funasr_cpu_threads": 1,
+    "funasr_speaker_cpu_threads": 4,
     "funasr_campplus_onnx_model": "models/3dspeaker_speech_campplus_sv_zh-cn_16k-common.onnx"
   }
 }
@@ -86,7 +86,7 @@ last_modified_at: 2026-11-28
 
 ## 安装、升级与数据去向
 
-已有 Git 克隆可以用 `git pull --ff-only` 更新，继续使用原来的 `config.json` 和 ASR 虚拟环境。新装用户可按平台指南从 GitHub 主分支安装。可选 ONNX 加速的安装和配置写在 macOS 指南里。
+已有 Git 克隆可以用 `git pull --ff-only` 更新，继续使用原来的 `config.json` 和 ASR 虚拟环境。新装用户可按平台指南从 GitHub 主分支安装。可选的 ONNX 加速配置见上文。
 
 音频上传至飞书云盘后，由处理电脑下载并在本机转写。选择[本地 AI 纪要](https://chenmozhe008.github.io/shandian-transcribe/setup-local-summary/)时，文字由本机 Ollama 处理。API 纪要将文字交给选定的模型服务。把 `summary_enabled` 设为 `false` 可跳过 LLM 调用，飞书接收与文档发布仍由对应配置决定。
 
