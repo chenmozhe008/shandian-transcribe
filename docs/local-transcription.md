@@ -60,6 +60,30 @@ last_modified_at: 2026-11-28
 
 [MLX Audio 的 Qwen3-ASR 实现](https://github.com/Neywa-Labs/mlx-audio/blob/main/mlx_audio/stt/models/qwen3_asr/README.md) · [测试权重](https://huggingface.co/mlx-community/Qwen3-ASR-0.6B-4bit)
 
+## macOS 可选的 CPU 分人加速
+
+先按 macOS 指南完成普通转写，再选择这项优化。在项目目录执行以下配置。
+
+在 ASR 虚拟环境安装 ONNX Runtime，并从 [sherpa-onnx 的 CAM++ 模型发布页](https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models) 下载 `3dspeaker_speech_campplus_sv_zh-cn_16k-common.onnx`。
+
+```bash
+./asr-venv/bin/python -m pip install onnxruntime
+```
+
+在配置向导完成后，将以下字段合并到 `config.json`。示例中的模型路径相对于项目目录。
+
+```json
+{
+  "local_asr": {
+    "funasr_cpu_threads": 0,
+    "funasr_speaker_cpu_threads": 0,
+    "funasr_campplus_onnx_model": "models/3dspeaker_speech_campplus_sv_zh-cn_16k-common.onnx"
+  }
+}
+```
+
+线程数为 `0` 时使用运行库的默认设置。首批声纹会与 PyTorch 的结果核对，模型缺失、结果不匹配或推理失败时自动回退到 PyTorch。
+
 ## 安装、升级与数据去向
 
 已有 Git 克隆可以用 `git pull --ff-only` 更新，继续使用原来的 `config.json` 和 ASR 虚拟环境。新装用户可按平台指南从 GitHub 主分支安装。可选 ONNX 加速的安装和配置写在 macOS 指南里。

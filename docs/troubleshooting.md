@@ -1,69 +1,36 @@
-# 故障恢复指南
+# 故障排查与任务恢复
 
-先运行：
+先用飞书云盘打开「录音收件箱」，确认源文件已经上传、处理电脑已开机联网。按平台指南运行环境自检，再手动运行一轮，判断问题出在接收、转写、纪要还是发布。
 
-```bash
-python scripts/setup_check.py
-python scripts/run.py
-```
+[macOS 自检与试跑](setup-macos.md#4-处理第一条录音) · [Windows 自检与试跑](setup-windows.md#4-处理第一条录音)
 
-## 从哪里看问题？
-
-```text
-logs/run.out.log                     正常运行记录
-logs/run.err.log                     后台错误
-data/tasks/<录音>/status.json        当前状态和错误原因
-data/tasks/<录音>/transcript.txt     文字记录
-data/tasks/<录音>/minutes.md          智能纪要
-```
-
-## 状态说明
-
-```text
-pending
-  → transcribing
-  → transcript_ready
-  → summarizing
-  → minutes_ready
-  → published
-```
-
-失败状态：
-
-- `transcription_failed`：本地转写失败；
-- `minutes_failed`：模型 API 或纪要生成失败；
-- `publish_failed`：飞书文档导入失败。
-
-可恢复失败会在下一轮继续。音频缺失、过短等确定性问题会标记为不可自动重试。
-
-## 电脑关机后会怎样？
-
-- 还没下载的录音留在飞书“录音收件箱”；
-- 已下载的任务状态保存在磁盘；
-- 重新开机后，后台任务从当前阶段继续；
-- 断电遗留的死锁会立即清理；
-- 电脑关机期间无法发送离线通知，这是本地处理方案的物理限制。
-
-## 常见问题
+## 先看症状
 
 | 现象 | 优先检查 |
-|---|---|
-| “录音收件箱”有录音但没处理 | 电脑是否开机、后台任务是否安装、lark-cli 是否登录 |
-| 一直显示上一轮运行中 | 更新到最新版；新版会识别死进程并清锁 |
-| 转写失败 | FunASR 环境、ffmpeg、音频是否有有效人声 |
-| 纪要只有文字记录 | `.env` 是否有 Key、`summary_enabled` 是否开启 |
-| API 401/403 | Key 无效或权限问题 |
-| API 402 | 余额不足 |
-| 飞书文档没生成 | “录音结果”文件夹链接和账号权限 |
-| 文档有但没收到消息 | IM 权限；运行 `setup_check.py --test-notification` |
-| Windows 后台没反应 | `logs/run.err.log`、任务计划、`lark-cli.cmd` 路径 |
+| --- | --- |
+| 收件箱有录音，长时间未接手 | 后台任务是否已启用、电脑是否在线，以及扫码登录的账号能否访问该文件夹。默认每 3 分钟扫描一次。 |
+| 已移入「已接收原始音频」，结果尚未出现 | 查看对应任务的 `status.json`。首次运行会下载模型，长录音也需要额外处理时间。 |
+| 转写失败 | 检查 FunASR 环境、ffmpeg 和音频内容。Windows 下若 ffmpeg 自检失败，确认虚拟环境已安装 `imageio-ffmpeg`。依赖装不上时确认 Python 为 3.11 或 3.12。 |
+| 只有文字稿 | 「只转写」模式的预期产物就是文字稿。若已选择纪要，Ollama 模式检查服务及下载的模型，API 模式检查 Key 或失败状态。 |
+| 文档已有本地稿，飞书没有 | 检查结果文件夹配置、编辑权限和 `publish_failed`。结果文件夹为空时生成本地文件。 |
+| 飞书已有文档，消息未收到 | 检查是否开启通知、IM 授权权限和当前飞书账号。可按安装指南单独发送测试消息验证权限。 |
+| Windows 后台任务未运行 | 检查 Windows 任务计划、`lark-cli.cmd` 路径和 `logs/run.err.log`。 |
 
-## 如何安全重试？
+## 查看日志和任务文件
 
-多数失败直接运行：
+| 路径 | 内容 |
+| --- | --- |
+| `logs/run.out.log` | 后台任务运行记录 |
+| `logs/run.err.log` | 后台任务错误 |
+| `data/tasks/<录音>/status.json` | 当前阶段、错误原因和结果位置 |
+| `data/tasks/<录音>/transcript.txt` | 逐字稿 |
+| `data/tasks/<录音>/minutes.md` | 启用纪要后的纪要文件 |
+| `output/minutes/` | 已生成的 Markdown 文件 |
 
-```bash
-python scripts/run.py
-```
+常见阶段为 `pending`、`transcribing`、`transcript_ready`、`minutes_ready` 和 `published`。其中 `transcription_failed` 表示本地转写失败，`minutes_failed` 表示纪要生成失败，`publish_failed` 表示归档失败。源音频缺失或过短时，查看错误原因并处理源文件。
 
-不要删除整个 `data/`。如果需要让某个飞书文件重新拉取，只处理对应任务和台账记录，并先备份；不确定时提交 Issue。
+## 重试和恢复
+
+可恢复的任务由后台在下一轮继续，也可以按平台文档手动运行一轮。已成功的阶段可复用，完成文档发布后可单独重试未发出的通知。电脑关机时，飞书保留尚未下载的录音，已接手的任务状态保存在本机。
+
+需要让程序重新拉取同一个录音时，先备份任务包和接收台账，再按具体任务定位。反馈时请附边界明确的复现步骤、系统版本以及脱敏后的状态和日志。[贡献与反馈](../CONTRIBUTING.md)

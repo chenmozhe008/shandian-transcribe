@@ -1,126 +1,96 @@
-# macOS 安装指南
+# macOS 安装与首次运行
 
-推荐 macOS 13+、Python 3.11 或 3.12、Apple Silicon。Intel Mac 也能使用，但本地转写会更慢。
+适用于 macOS 13 及以上。推荐 Apple Silicon 和 Python 3.11 或 3.12。下文以 Homebrew 的 Python 3.12 为例，所有命令在「终端」执行。
 
-## 1. 克隆项目
+## 1. 安装依赖并获取源码
+
+先安装 [Homebrew](https://brew.sh/)，再运行：
 
 ```bash
+brew install git python@3.12 ffmpeg node
+npm install -g @larksuite/cli
 git clone https://github.com/chenmozhe008/shandian-transcribe.git
 cd shandian-transcribe
 ```
 
-## 2. 安装基础依赖
-
-```bash
-brew install python@3.12 ffmpeg node
-npm install -g @larksuite/cli
-```
-
-没有 Homebrew 时，先按 [brew.sh](https://brew.sh/) 的官方说明安装。
-
-## 3. 安装本地转写环境
+在项目目录创建转写环境：
 
 ```bash
 python3.12 -m venv asr-venv
 ./asr-venv/bin/python -m pip install --upgrade pip setuptools wheel
-./asr-venv/bin/pip install -r requirements/asr-macos.txt
+./asr-venv/bin/python -m pip install -r requirements/asr-macos.txt
 ```
 
-依赖文件固定了仓库真实验证过的 FunASR/ModelScope 核心版本；PyTorch 仍由 pip 按当前 Mac 芯片和 Python 选择兼容 wheel。
+首次处理录音时需要联网下载转写、语音检测和分人模型。后续任务会复用本机缓存。Intel Mac 的处理速度取决于硬件及兼容的 PyTorch 版本。
 
-首次转写会下载 SenseVoice、VAD、标点和说话人模型，耗时和磁盘占用明显高于后续运行。下载完成后模型会留在 ModelScope 本机缓存，后续任务直接复用；首次运行时请保持网络稳定，不要中途清理缓存目录。
+## 2. 准备飞书文件夹并授权
 
-### 可选的 CPU 分人加速
-
-在 ASR 虚拟环境安装 ONNX Runtime，并从 [sherpa-onnx 的 CAM++ 模型发布页](https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models) 下载 `3dspeaker_speech_campplus_sv_zh-cn_16k-common.onnx`。
-
-```bash
-./asr-venv/bin/python -m pip install onnxruntime
-```
-
-在配置向导完成后，将以下字段合并到 `config.json`。示例中的模型路径相对于项目目录。
-
-```json
-{
-  "local_asr": {
-    "funasr_cpu_threads": 0,
-    "funasr_speaker_cpu_threads": 0,
-    "funasr_campplus_onnx_model": "models/3dspeaker_speech_campplus_sv_zh-cn_16k-common.onnx"
-  }
-}
-```
-
-线程数为 `0` 时使用运行库的默认设置。首批声纹会与 PyTorch 的结果核对，模型缺失、结果不匹配或推理失败时自动回退到 PyTorch。已有配置可以直接升级代码。
-
-## 4. 授权飞书
+在飞书云盘创建「录音收件箱」和「录音结果」，分别用于存放源文件和生成文档。打开文件夹，复制浏览器地址栏中的完整链接，供下一步使用。
 
 ```bash
 lark-cli auth login --domain drive,docs --scope "im:message.send_as_user im:message"
 lark-cli auth status --json
 ```
 
-命令会给出浏览器链接或二维码，需要你在飞书中确认。项目使用当前账号读取录音、创建纪要并给自己发送结果消息，不需要额外配置 Webhook。
+在浏览器或飞书中完成登录确认。如果 CLI 提示尚未配置应用，按 [飞书 CLI 官方初始化说明](https://github.com/larksuite/cli#configure--use) 完成 `lark-cli config init`，再登录。[文件夹和授权详解](setup-feishu-app.md)
 
-## 5. 运行配置向导
+## 3. 运行配置向导
 
 ```bash
-python3 scripts/setup.py
+./asr-venv/bin/python scripts/setup.py
 ```
 
-准备两个飞书文件夹：
+1. 分别粘贴收件箱和结果文件夹的完整链接。仅需本地 Markdown 时，结果文件夹输入 `-`。
+2. 出稿方式选择 **只转写**，新安装按回车即可，无需模型 API Key。
+3. 按需开启飞书完成通知。向导最后可直接运行环境自检。
 
-- 录音收件箱：上传新录音；
-- 录音结果：接收智能纪要和文字稿。
+## 4. 处理第一条录音
 
-向导中直接粘贴浏览器地址栏的完整文件夹链接。
-
-新装默认「只转写」，直接回车就能选中。也可选「本地 AI 纪要」（[Ollama](setup-local-summary.md)）或「API 智能纪要」。以后重跑向导即可切换。
-
-## 6. 自检和首次试跑
+在收件箱上传一条 **30 秒以上、人声清晰**的录音。确认文件出现在飞书文件夹，再回到终端。如果向导已完成自检，可直接执行第二条命令。
 
 ```bash
-python3 scripts/setup_check.py
-python3 scripts/setup_check.py --test-notification
-python3 scripts/run.py
+./asr-venv/bin/python scripts/setup_check.py
+./asr-venv/bin/python scripts/run.py
 ```
 
-`--test-notification` 会发送一条真实飞书测试消息，不想发送时跳过这一条。
+在项目的 `output/minutes/` 查看生成的文字稿。配置了结果文件夹时，飞书中也会出现对应文档。配置了通知时，处理完成会收到消息。需要排查时，可打开该录音目录下的 `data/tasks/<录音>/status.json` 查看状态。
 
-首次试跑前，往“录音收件箱”上传一条 30 秒以上、能听清人声的录音。成功标志：
+如需单独检查消息权限，可执行 `./asr-venv/bin/python scripts/setup_check.py --test-notification`。该命令会发送一条真实测试消息。
 
-- `output/minutes/` 出现 Markdown；
-- “录音结果”文件夹出现文字稿，纪要模式还会生成智能纪要；
-- 当前飞书账号收到完成消息；
-- `data/tasks/<录音>/status.json` 为 `published`。
+## 5. 开启后台处理
 
-## 7. 开启后台自动处理
+确认第一条录音的输出后，在项目目录运行：
 
 ```bash
-mkdir -p logs
-sed "s|/path/to/recording-inbox|$(pwd)|g" \
-  launchd/com.example.recording-inbox.plist \
+mkdir -p logs ~/Library/LaunchAgents
+sed "s|/path/to/recording-inbox|$(pwd)|g" launchd/com.example.recording-inbox.plist \
   > ~/Library/LaunchAgents/com.example.recording-inbox.plist
-launchctl bootstrap gui/$(id -u) \
-  ~/Library/LaunchAgents/com.example.recording-inbox.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.recording-inbox.plist
 ```
 
-模板使用项目里的 `asr-venv/bin/python`，不会依赖后台环境中不稳定的系统 Python 路径。
-
-如果提示服务已存在：
+后台任务每 3 分钟检查一次。查看运行记录，或在任务已存在时重载：
 
 ```bash
-launchctl bootout gui/$(id -u)/com.example.recording-inbox
-launchctl bootstrap gui/$(id -u) \
-  ~/Library/LaunchAgents/com.example.recording-inbox.plist
+launchctl print gui/$(id -u)/com.example.recording-inbox
+tail -n 50 logs/run.err.log
 ```
 
-之后每 3 分钟自动检查一次。电脑关机时录音留在飞书，重新开机登录后自动继续。
+需要重新加载现有任务时，先执行 `launchctl bootout gui/$(id -u)/com.example.recording-inbox`，再执行上面的 `launchctl bootstrap`。
 
-## 卸载后台任务
+## 后续使用
+
+- [手机和电脑上传步骤](upload-from-phone.md)
+- [Ollama 本地纪要](setup-local-summary.md) · [API 智能纪要](setup-api.md)
+- [macOS 可选转写加速](https://chenmozhe008.github.io/shandian-transcribe/local-transcription/#macos-可选的-cpu-分人加速)
+- [故障定位](troubleshooting.md)
+
+通过 Git 安装的用户可在原目录执行 `git pull --ff-only`。旧克隆如需更新远程地址，可执行 `git remote set-url origin https://github.com/chenmozhe008/shandian-transcribe.git`。已有飞书配置与本地任务仍存放在原目录。
+
+## 移除后台任务
 
 ```bash
 launchctl bootout gui/$(id -u)/com.example.recording-inbox
 rm ~/Library/LaunchAgents/com.example.recording-inbox.plist
 ```
 
-不会删除录音、纪要或任务数据。
+此操作移除后台启动项。录音、文字稿和纪要文件可继续在原位置查看。
