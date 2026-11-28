@@ -24,6 +24,7 @@ from common import (
     load_dotenv,
     notify_feishu,
 )
+from local_summary import check_local_model, summary_mode
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -288,15 +289,25 @@ def main(argv: list[str] | None = None) -> int:
             "检查 summary_prompt_file 路径，或留空使用内置模板",
         )
     load_dotenv()
-    if bool(config.get("summary_enabled", True)):
+    mode = summary_mode(config)
+    if mode == "ollama":
+        try:
+            model = check_local_model(config)
+        except (RuntimeError, ValueError) as exc:
+            all_ok &= check("本机 Ollama 与下载模型可用", False, str(exc))
+        else:
+            print(f"{OK} 本地纪要可用（Ollama / {model}），无需 API Key")
+    elif mode == "api":
         key_env = str(config.get("summary_api_key_env") or "DEEPSEEK_API_KEY")
         all_ok &= check(
             f"{key_env} 已配置", bool(os.environ.get(key_env, "").strip()),
             f"在项目根目录建 .env，写一行 {key_env}=...；"
             "不想用 LLM 就把 config 的 summary_enabled 改成 false",
         )
-    else:
+    elif mode == "transcript":
         print(f"{OK} 纪要已关闭（summary_enabled=false），跳过 API key 检查")
+    else:
+        all_ok &= check("出稿方式有效", False, "请重新运行 python scripts/setup.py")
 
     print("\n== 结论 ==")
     if all_ok:

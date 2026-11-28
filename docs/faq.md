@@ -28,7 +28,11 @@ last_modified_at: 2026-11-28
 
 ## 转写在哪里运行？隐私安全吗？
 
-音频转写全部在你自己的电脑上运行（FunASR 等开源模型），不上传给第三方转写服务。只有启用 AI 纪要时，转出的文字才会发送给你自己配置的 LLM API；不需要纪要可以把 `summary_enabled` 设为 `false`，只保留本地转写。
+音频转写全部在你自己的电脑上运行（FunASR 等开源模型），不上传给第三方转写服务。本地 AI 纪要由电脑上的 Ollama 处理；选择 API 智能纪要时，文字才会交给所选模型服务。飞书上传、文档回传和通知是独立环节。
+
+## 有没有无需 API Key 的开源会议纪要？
+
+有。新装默认「只转写」，先拿到完整文字稿。需要 AI 纪要，可以安装 Ollama 和 Qwen3，向导选「本地 AI 纪要」，同样无需 Key。首次下载模型和手机投递需要联网。[本地 AI 安装教程](https://chenmozhe008.github.io/recording-inbox/setup-local-summary/)
 
 ## 完全免费吗？
 
@@ -68,7 +72,7 @@ macOS 和 Windows 10/11 都支持，各有完整安装教程：[macOS 安装](ht
 
 ## 必须用 DeepSeek 吗？
 
-纪要走 OpenAI Chat Completions 兼容接口，默认模型 ID 为 `deepseek-flash`。使用其他兼容服务时，替换 API 地址、模型名和 Key 环境变量名即可。本地转写无需纪要 API。
+选择 API 纪要时，使用 OpenAI Chat Completions 兼容接口，默认模型 ID 为 `deepseek-flash`。使用其他兼容服务时，替换 API 地址、模型名和 Key 环境变量名即可。本地转写无需纪要 API。
 
 ## 不用飞书能用吗？
 

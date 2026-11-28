@@ -1,16 +1,28 @@
 ---
 layout: default
-title: recording-inbox - 开源 AI 录音工作流
+title: 录音收件箱 · 本地录音转文字与自动会议纪要
 description: 把 iPhone、Android 或电脑录音上传到飞书，Windows/macOS 自动本地转写并生成智能纪要和完整文字稿。
 permalink: /
 last_modified_at: 2026-11-28
 ---
 
-# 录完上传，自动得到飞书智能纪要
+# 录音收件箱
 
 `recording-inbox` 是一套开源、可自部署的 AI 录音工作流：手机或电脑录音进入飞书云盘后，Mac 或 Windows 自动完成本地语音转文字、AI 智能纪要和完整文字稿的双文档归档，并发出结果通知。
 
 [查看 GitHub 仓库](https://github.com/chenmozhe008/recording-inbox) · [macOS 安装](https://github.com/chenmozhe008/recording-inbox/blob/master/docs/setup-macos.md) · [Windows 10/11 安装](https://github.com/chenmozhe008/recording-inbox/blob/master/docs/setup-windows.md) · [常见问题](https://chenmozhe008.github.io/recording-inbox/faq/)
+
+## 一次选好，之后只用上传
+
+按电脑选安装指南，授权飞书并填好文件夹链接，再选一种出稿方式。
+
+| 出稿方式 | 适合谁 |
+| --- | --- |
+| **只转写** | 先拿到带时间的完整文字稿。新安装默认，无需 Key。 |
+| **本地 AI 纪要** | 想在同一台电脑上生成纪要。装 Ollama 和模型即可，无模型 API 调用费。 |
+| **API 智能纪要** | 已有 DeepSeek 或其他兼容服务，愿意使用模型 API 生成纪要。 |
+
+用短录音试跑后，开启电脑端后台任务。以后手机传到同一个飞书文件夹，电脑自动处理。[本地 AI 纪要安装](https://chenmozhe008.github.io/recording-inbox/setup-local-summary/)
 
 ## 本地转写和说话人区分
 
@@ -24,7 +36,7 @@ SenseVoiceSmall 识别文字，FSMN-VAD 切出语音区间，CAM++ 帮助区分�
 iPhone / Android / 电脑录音
 → 飞书云盘“录音收件箱”
 → Windows / macOS 本地 FunASR 转写
-→ AI 生成智能纪要，另存完整文字稿
+→ 生成完整文字稿，可选本地或 API 纪要
 → 飞书文档归档
 → 飞书消息通知
 ```
@@ -36,10 +48,10 @@ iPhone / Android / 电脑录音
 - **设备入口统一**：iPhone、Android、聊天软件音频和电脑文件进入同一个“录音收件箱”；
 - **默认好用，也能按场景改**：默认通用智能纪要，另有客户、访谈、播客、课程、培训、项目、调研、复盘、口述和自定义提示词；
 - **中断后可以继续**：电脑关机、进程中断或通知失败后按已有阶段恢复；
-- **隐私和费用更可控**：音频在本地转写，只有启用 AI 纪要时才发送文字到所选模型 API；
+- **隐私和费用更可控**：音频在本地转写，纪要可用本机模型或你自己的模型 API；
 - **普通用户也可借助 AI 工具安装**：使用自己已有的 AI 编程工具，按安装说明完成配置和自检。
 
-本地转写不按分钟收费。纪要默认调用 `deepseek-flash`，也可配置其他 OpenAI 兼容模型。API 费用取决于所选模型与文字稿长度。
+本地转写不按分钟收费。API 纪要默认调用 `deepseek-flash`，也可配置其他 OpenAI 兼容模型。API 费用取决于所选模型与文字稿长度。
 
 ## 结果长什么样？
 

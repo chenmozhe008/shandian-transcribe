@@ -1,12 +1,10 @@
 # 模型 API 与 Key 安全说明
 
-AI 智能纪要是可选功能。本地转写不需要 API Key；关闭 `summary_enabled` 后仍会生成文字记录。
+在向导里选「3 API 智能纪要」时使用本页。默认的「只转写」和 [Ollama 本地 AI 纪要](setup-local-summary.md) 都无需模型 API Key。
 
-## 默认推荐
+## 默认模型
 
-仓库默认使用 `deepseek-flash`（即 DeepSeek-V4.1-Flash，2026-10 起的官方名称）。它的价格是 Pro 的三分之一，常见录音纪要的单次调用通常只有一两分钱，并非绝对零成本。**想要更好的整理质量，在 `config.json` 里把 `summary_model` 改成 `deepseek-v4-pro` 即可**——两者是独立的 model id，接口、参数、调用方式完全一样，改完不需要动任何代码。
-
-截至 2026-07-20，DeepSeek 官方人民币价格为：`deepseek-v4-flash` 缓存未命中输入 1 元 / 百万 tokens，输出 2 元 / 百万 tokens（`deepseek-v4-pro` 为 3 元 / 6 元）。价格和型号可能变化，安装与宣传时以[官方价格页](https://api-docs.deepseek.com/zh-cn/quick_start/pricing)为准。
+API 模式默认请求 `deepseek-flash`。可在 `config.json` 修改模型和接口地址，调用费用以所选模型和服务商为准。[DeepSeek 官方模型与价格](https://api-docs.deepseek.com/zh-cn/quick_start/pricing)
 
 ## 申请步骤
 
@@ -57,6 +55,7 @@ Key 仍然只写进 `.env`，不要直接写进 `config.json`。
 ```json
 {
   "summary_enabled": true,
+  "summary_provider": "api",
   "summary_api_base": "https://api.deepseek.com",
   "summary_model": "deepseek-flash",
   "summary_api_key_env": "DEEPSEEK_API_KEY"

@@ -6,6 +6,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("setup_wizard", ROOT / "scripts" / "setup.py")
@@ -15,6 +16,28 @@ SPEC.loader.exec_module(setup_wizard)
 
 
 class SetupTests(unittest.TestCase):
+    def test_quick_setup_defaults_to_transcript_without_a_key(self) -> None:
+        config = {"summary_enabled": True, "summary_provider": "api"}
+        with patch.object(setup_wizard, "_ask", return_value="1") as ask, \
+             patch.object(setup_wizard.getpass, "getpass") as key:
+            setup_wizard.configure_summary(config, "transcript")
+
+        self.assertEqual(ask.call_args.args[1], "1")
+        self.assertFalse(config["summary_enabled"])
+        key.assert_not_called()
+
+    def test_ollama_keeps_existing_api_settings_and_skips_key(self) -> None:
+        config = {"summary_model": "custom-api-model", "summary_template": "interview"}
+        with patch.object(setup_wizard, "_ask", return_value="2"), \
+             patch.object(setup_wizard.getpass, "getpass") as key:
+            setup_wizard.configure_summary(config, "api")
+
+        self.assertEqual(config["summary_provider"], "ollama")
+        self.assertEqual(config["ollama_model"], "qwen3:4b-instruct")
+        self.assertEqual(config["summary_model"], "custom-api-model")
+        self.assertEqual(config["summary_template"], "interview")
+        key.assert_not_called()
+
     def test_existing_executable_config_is_preserved(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -1,18 +1,60 @@
 from __future__ import annotations
 
 import sys
+import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import minutes  # noqa: E402
+import local_summary  # noqa: E402
 from common import SUMMARY_TEMPLATES  # noqa: E402
 
 
 class MinutesTests(unittest.TestCase):
+    def test_ollama_summary_uses_existing_task_output_without_api_key(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            task = Path(tmp)
+            (task / "manifest.json").write_text('{"title": "测试录音"}', encoding="utf-8")
+            (task / "transcript.txt").write_text("今天确认使用方案甲。", encoding="utf-8")
+            responses = [
+                {"models": [{"name": "qwen3:4b-instruct", "size": 1234}]},
+                {"message": {"content": "# 方案评审纪要\n\n## 智能纪要\n确认使用方案甲。"}},
+            ]
+            with patch.object(local_summary, "_request", side_effect=responses) as request, \
+                 patch.object(minutes, "call_llm") as cloud:
+                self.assertTrue(minutes.generate_minutes(task, {
+                    "summary_provider": "ollama",
+                    "work_dir": tmp,
+                }))
+            cloud.assert_not_called()
+            self.assertEqual(request.call_args.args[1], "/api/chat")
+            self.assertIn("今天确认使用方案甲。", request.call_args.kwargs["data"]["messages"][0]["content"])
+            self.assertEqual(json.loads((task / "status.json").read_text())["status"], "minutes_ready")
+            notes = (task / "minutes.md").read_text()
+            self.assertIn("方案评审纪要", notes)
+            self.assertIn("本地 AI 生成的纪要草稿", notes)
+
+    def test_ollama_remote_model_is_rejected_before_sending_transcript(self) -> None:
+        with patch.object(local_summary, "_request", return_value={"models": [{
+            "name": "qwen3:4b-instruct", "size": 1234, "remote_host": "https://ollama.com",
+        }]}) as request:
+            with self.assertRaisesRegex(RuntimeError, "本地模型"):
+                local_summary.summarize_locally("私密内容", {})
+        request.assert_called_once_with({}, "/api/tags")
+
+    def test_ollama_rejects_cut_off_output(self) -> None:
+        with patch.object(local_summary, "_request", side_effect=[
+            {"models": [{"name": "qwen3:4b-instruct", "size": 1234}]},
+            {"message": {"content": "半成品"}, "done_reason": "length"},
+        ]):
+            with self.assertRaisesRegex(RuntimeError, "未输出完整纪要"):
+                local_summary.summarize_locally("逐字稿", {})
+
     def test_each_builtin_template_is_loadable(self) -> None:
         for template in SUMMARY_TEMPLATES:
             with self.subTest(template=template):

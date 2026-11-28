@@ -8,7 +8,9 @@
   "work_dir": "data",
   "output_dir": "output/minutes",
 
-  "summary_enabled": true,
+  "summary_enabled": false,
+  "summary_provider": "api",
+  "ollama_model": "qwen3:4b-instruct",
   "summary_api_base": "https://api.deepseek.com",
   "summary_model": "deepseek-flash",
   "summary_api_key_env": "DEEPSEEK_API_KEY",
