@@ -8,4 +8,4 @@
 - [推广与分享素材](promotion-kit.md)：公开投稿和传播记录；
 - [产品定位与内容总纲](product-positioning.md)：产品策略、受众和内容边界。
 
-普通用户请回到仓库根目录的 [README](../../README.md)，从“最快安装”开始。
+普通用户请回到仓库根目录的 [README](../../README.md)，从“安装与首次运行”开始。

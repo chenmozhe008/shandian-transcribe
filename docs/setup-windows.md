@@ -1,119 +1,73 @@
-# Windows 10/11 安装指南
+# Windows 10/11 安装与首次运行
 
-推荐 Windows 10/11 64 位、Python 3.11 或 3.12、Node.js 18+。Python 3.13 可以尝试，但部分语音依赖在不同机器上可能缺少预编译包；普通用户优先使用 3.11/3.12。
+适用于 64 位 Windows 10/11。先准备 [Git](https://git-scm.com/install/windows)、[Python](https://www.python.org/downloads/windows/) 3.11 或 3.12，以及带 npm 的 [Node.js](https://nodejs.org/en/download)。使用 PowerShell 或 Windows Terminal，先运行 `git --version`、`python --version` 和 `npm --version` 确认它们可用。
 
-## 1. 克隆项目
-
-在 PowerShell 或 Windows Terminal 中运行：
+## 1. 获取源码并安装依赖
 
 ```powershell
 git clone https://github.com/chenmozhe008/shandian-transcribe.git
 cd shandian-transcribe
+npm install -g @larksuite/cli
+python -m venv asr-venv
+.\asr-venv\Scripts\python.exe -m pip install --upgrade pip setuptools wheel
+.\asr-venv\Scripts\python.exe -m pip install -r requirements\asr-windows.txt
 ```
 
-## 2. 安装 lark-cli
+Windows 依赖包含 `imageio-ffmpeg`。首次转写时需要联网下载模型，后续会复用缓存。依赖下载或安装失败时，可先确认终端使用的是 64 位 Python 3.11 或 3.12，再按 [故障排查](troubleshooting.md) 处理。
+
+## 2. 准备飞书文件夹并授权
+
+在飞书云盘创建「录音收件箱」和「录音结果」，分别用于存放源文件和生成文档。打开文件夹并复制完整链接，供下一步使用。
 
 ```powershell
-npm install -g @larksuite/cli
 lark-cli auth login --domain drive,docs --scope "im:message.send_as_user im:message"
 lark-cli auth status --json
 ```
 
-授权时用飞书确认。项目使用当前账号读取录音、创建纪要并给自己发送结果消息，不需要额外配置群机器人 Webhook。
+在浏览器或飞书中完成登录确认。如果 CLI 提示尚未配置应用，按 [飞书 CLI 官方初始化说明](https://github.com/larksuite/cli#configure--use) 完成 `lark-cli config init`，再登录。终端找不到命令时，可用 `where.exe lark-cli.cmd` 检查路径。[文件夹和授权详解](setup-feishu-app.md)
 
-如果系统找不到命令：
-
-```powershell
-where.exe lark-cli.cmd
-```
-
-把找到的完整路径填进 `config.json` 的 `executables.lark_cli`。
-
-## 3. 安装本地转写环境
+## 3. 运行配置向导
 
 ```powershell
-python -m venv asr-venv
-asr-venv\Scripts\python.exe -m pip install --upgrade pip setuptools wheel
-asr-venv\Scripts\pip.exe install -i https://pypi.tuna.tsinghua.edu.cn/simple -r requirements\asr-windows.txt
+.\asr-venv\Scripts\python.exe scripts\setup.py
 ```
 
-`imageio-ffmpeg` 自带 ffmpeg，通常无需单独下载。
+1. 粘贴收件箱和结果文件夹的完整链接。仅需本地 Markdown 时，结果文件夹输入 `-`。
+2. 出稿方式选择 **只转写**，新安装按回车即可，无需模型 API Key。
+3. 按需开启飞书完成通知。向导最后可直接运行环境自检。
 
-依赖文件固定了仓库真实验证过的 FunASR/ModelScope 核心版本；PyTorch 仍由 pip 按当前 Windows 和 Python 选择兼容 wheel。首次转写会下载 SenseVoice、VAD、标点和说话人模型，完成后保留在 ModelScope 本机缓存供后续任务复用；首次运行时请保持网络稳定。
+## 4. 处理第一条录音
 
-已有配置可以直接升级代码，正常转写路径会减少一次 Python 进程启动和一次临时 WAV 转码。
-
-如果 `editdistance` 或其他包编译失败，不要手工往 `site-packages` 伪造包。先删除 `asr-venv`，换 Python 3.11/3.12 重新创建环境；仍失败再提交 Issue，并附完整错误和 Python 版本。
-
-## 4. 运行配置向导
+在收件箱上传一条 **30 秒以上、人声清晰**的录音。确认文件出现在飞书文件夹，再运行以下命令。如果向导已完成自检，可直接执行第二条。
 
 ```powershell
-python scripts\setup.py
+.\asr-venv\Scripts\python.exe scripts\setup_check.py
+.\asr-venv\Scripts\python.exe scripts\run.py
 ```
 
-提前在飞书云盘建立：
+在项目的 `output\minutes\` 查看生成的文字稿。配置了结果文件夹时，飞书中也会出现对应文档。配置了通知时，处理完成会收到消息。需要排查时，可查看 `data\tasks\<录音>\status.json`。
 
-- 录音收件箱：手机或电脑上传新录音；
-- 录音结果：接收智能纪要和文字稿。
+如需单独检查消息权限，可执行 `.\asr-venv\Scripts\python.exe scripts\setup_check.py --test-notification`。该命令会发送一条真实测试消息。
 
-向导中直接粘贴完整文件夹链接，不需要自己截取 token。
+## 5. 开启后台处理
 
-新装默认「只转写」，直接回车就能选中。也可选「本地 AI 纪要」（[Ollama](setup-local-summary.md)）或「API 智能纪要」。以后重跑向导即可切换。
-
-## 5. 自检和首次试跑
-
-```powershell
-python scripts\setup_check.py
-python scripts\setup_check.py --test-notification
-python scripts\run.py
-```
-
-`--test-notification` 会发送一条真实飞书测试消息，不想发送时跳过。
-
-首次试跑前，上传一条 30 秒以上、能听清人声的录音。成功标志：
-
-- `output\minutes\` 出现 Markdown；
-- 飞书“录音结果”文件夹出现文字稿，纪要模式还会生成智能纪要；
-- 当前飞书账号收到完成消息；
-- `data\tasks\<录音>\status.json` 为 `published`。
-
-## 6. 开启后台自动处理
-
-双击：
-
-```text
-windows\setup_scheduled_task.bat
-```
-
-任务计划每 3 分钟静默运行一次。查看：
+确认文字稿已生成，再双击项目下的 `windows\setup_scheduled_task.bat`。安装后每 3 分钟运行一次。用以下命令查看任务和错误日志：
 
 ```powershell
 schtasks /query /tn "recording-inbox"
-type logs\run.out.log
-type logs\run.err.log
+Get-Content logs\run.err.log -Tail 50
 ```
 
-电脑关机时录音留在飞书，重新开机登录后自动继续。
+后台任务找不到飞书 CLI 时，用 `where.exe lark-cli.cmd` 获取路径，并在 `config.json` 的 `executables.lark_cli` 填入对应路径。也可以检查 [故障排查](troubleshooting.md)。
 
-## 卸载后台任务
+## 后续使用
 
-双击：
+- [手机和电脑上传步骤](upload-from-phone.md)
+- [Ollama 本地纪要](setup-local-summary.md) · [API 智能纪要](setup-api.md)
+- [更新记录](../CHANGELOG.md)
 
-```text
-windows\remove_scheduled_task.bat
-```
+通过 Git 安装的用户可在原目录执行 `git pull --ff-only`。旧克隆如需更新远程地址，可执行 `git remote set-url origin https://github.com/chenmozhe008/shandian-transcribe.git`。已有配置与本地任务仍存放在原目录。
 
-不会删除录音、纪要或任务数据。
+## 移除后台任务
 
-## 常见问题
-
-| 问题 | 处理 |
-|---|---|
-| pip 下载慢 | 使用上面的清华镜像；失败时切回官方 PyPI 再试 |
-| ffmpeg 找不到 | 确认 `imageio-ffmpeg` 安装在 `asr-venv` |
-| 定时任务弹黑框 | 重新运行官方 `setup_scheduled_task.bat` |
-| 后台找不到 lark-cli | 用 `where.exe lark-cli.cmd` 找完整路径 |
-| 文档生成但没通知 | 检查 IM 权限并运行通知测试 |
-| 重启后不继续 | 更新到最新版并查看 `logs\run.err.log` |
-
-更多见 [故障恢复指南](troubleshooting.md)。
+双击 `windows\remove_scheduled_task.bat`，移除任务计划。录音、文字稿和纪要文件可继续在原位置查看。

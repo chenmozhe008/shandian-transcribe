@@ -1,126 +1,60 @@
-[简体中文](README.md) | **English**
+[简体中文](README.md) · **English**
 
-# Shandian Transcribe — local audio transcription and automatic meeting notes
+# Shandian Transcribe
 
-Upload a recording and let the workflow finish it: audio from a phone or computer enters Feishu/Lark Drive, then a Mac or Windows PC runs local speech-to-text, creates structured AI meeting notes and a separate full transcript, publishes both documents, and sends you one result message with both links.
+**Local speech-to-text, speaker diarization, and automatic meeting notes.**
 
-[![macOS](https://img.shields.io/badge/macOS-supported-black)](docs/setup-macos.md)
-[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-blue)](docs/setup-windows.md)
-[![CI](https://github.com/chenmozhe008/shandian-transcribe/actions/workflows/ci.yml/badge.svg)](https://github.com/chenmozhe008/shandian-transcribe/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+Shandian Transcribe is an open-source recording workflow for macOS and Windows. Drop audio from a phone or computer into a Feishu/Lark Drive folder. The processing computer transcribes it locally, then saves the time-stamped transcript and optional notes to separate documents when Feishu/Lark output is configured.
 
-Recording is easy. The repetitive work starts afterwards: moving files, waiting for transcription, extracting decisions and action items, naming the result, and putting it back where the team works. Shandian Transcribe turns those steps into one restart-safe workflow.
+[Install on macOS](docs/setup-macos.md) · [Install on Windows 10/11](docs/setup-windows.md) · [View sample output](#sample-output) · [Project website](https://chenmozhe008.github.io/shandian-transcribe/)
 
-**November 2026 transcription update.** On an Apple M2 Mac, the current source processed the same 150-second Mandarin meeting in 48.8 seconds by default, down from 83.8 seconds. Optional CAM++ ONNX acceleration with tuned CPU threads took about 22–23 seconds. Transcript text, timestamps, and speaker labels matched across runs. [Architecture, benchmark setup, and results](docs/local-transcription.md)
+[![CI](https://github.com/chenmozhe008/shandian-transcribe/actions/workflows/ci.yml/badge.svg)](https://github.com/chenmozhe008/shandian-transcribe/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-## Why use it?
+## Sample output
 
-| Benefit | What it changes |
-|---|---|
-| Local open-source transcription | FunASR / SenseVoice runs on your computer and does not consume Feishu Minutes transcription quotas |
-| Two useful documents | Produces structured AI meeting notes for quick review and a separate full transcript for checking, search, and quotation |
-| One inbox for every device | iPhone, Android, downloaded chat audio, and desktop files enter the same Feishu Drive folder |
-| Good by default, flexible by scenario | The recommended default uses the mature general notes format; nine optional scenario templates and custom prompts are available |
-| Restart-safe automation | Resumes after shutdowns or interruptions and avoids duplicate transcription and duplicate documents |
-| Controlled privacy and cost | Audio transcription stays local; choose local notes or send text to your chosen API |
-| AI-tool-friendly setup | Use the coding AI tool you already have to follow the installation guide and run checks |
+[Sample meeting notes](examples/sample-minutes.md) · [Full transcript of the same example](examples/sample-transcript.txt)
 
-Local transcription is not billed per minute. The default notes model ID is `deepseek-flash`. You can select any OpenAI-compatible Chat Completions provider. Notes API costs depend on the provider, model, and transcript length.
+<a href="examples/sample-minutes.md"><img src="docs/assets/sample-minutes-preview.jpg" alt="Illustrative meeting notes with an outline and action items" width="720"></a>
 
-## Good fits
+This illustrative sample shows the output format. Use notes to review the overview, chapters, decisions, and action items. Use the full transcript to find or verify a passage. With publishing and notifications enabled, Feishu/Lark delivers the document links in one message.
 
-- frequent meetings that need structured notes rather than raw text;
-- long interviews, research sessions, and customer conversations;
-- courses, training, livestreams, or podcasts that need an accumulating text archive;
-- teams already working in Feishu/Lark;
-- workflows that need custom terminology, note structure, or action-item rules.
+## Features
 
-## How it works
+- **Local transcription.** FunASR / SenseVoice produces time-stamped text with numbered speakers in the primary pipeline. Transcription needs no model API key and uses no Feishu Minutes transcription quota.
+- **One folder for every device.** Upload from iPhone, Android, or a computer. The background task checks the inbox every three minutes by default.
+- **Three output modes.** Choose a transcript, a draft with local Ollama, or notes from DeepSeek or another compatible API. Ten templates cover meetings, interviews, courses, and other recording types. Custom Markdown prompts are supported.
+- **Recovery by stage.** Files remain in the inbox while the processing computer is offline. The workflow can resume, reuse completed transcripts, and retry failed notifications.
 
-```text
-iPhone / Android / desktop audio
-        -> Feishu Drive inbox
-        -> local FunASR transcription
-        -> AI notes + separate full transcript
-        -> two Feishu documents
-        -> one direct Feishu message with two links
-```
+Use it to review action items after a meeting, locate a quote from an interview, or find a lecture topic by chapter.
 
-The computer may be turned off temporarily. Audio stays in the inbox and resumes after the next login. A powered-off local computer cannot send an offline notification; it notifies you after pickup, completion, or failure.
+## Install and process a recording
 
-## Shandian Transcribe or Feishu Minutes?
+You need a macOS or Windows computer and a Feishu/Lark account with access to the recording folder. Follow the platform guide for prerequisites, authorization, and the setup wizard.
 
-| Situation | Better default |
-|---|---|
-| A few occasional recordings and the smoothest mobile experience | Feishu Minutes |
-| Many long recordings or insufficient transcription quota | Shandian Transcribe |
-| Custom note structures and domain terminology | Shandian Transcribe |
-| No Feishu/Lark usage | another tool |
+[macOS installation](docs/setup-macos.md) · [Windows 10/11 installation](docs/setup-windows.md)
 
-This project is not a full clone of Feishu Minutes. It focuses on a narrower workflow: high-volume local transcription, customizable notes, and results returned to Feishu/Lark.
+Start with **Transcript only**. Upload a clear recording of at least 30 seconds, verify the result, then enable the background task.
 
-## Guided setup with an AI tool
+| Mode | Output | Requirements |
+| --- | --- | --- |
+| **Transcript only** (installation default) | Time-stamped transcript | No model API key |
+| **Local AI notes** | Transcript and draft notes | [Ollama and a local model](docs/setup-local-summary.md) |
+| **API notes** | Transcript and meeting notes | [DeepSeek or a compatible API](docs/setup-api.md), billed according to the provider |
 
-Give this prompt to the AI agent tool you already use. Claude Code, Codex, Longxia, WorkBuddy, Trea, Zcode, and similar tools can all follow the same steps.
+Existing Git installations can update with `git pull --ff-only` from the project directory. You can also download the [current source ZIP](https://github.com/chenmozhe008/shandian-transcribe/archive/refs/heads/master.zip) or a [versioned source snapshot](https://github.com/chenmozhe008/shandian-transcribe/releases). For AI-assisted setup, use the [deployment guide](AGENTS.md).
 
-```text
-Deploy https://github.com/chenmozhe008/shandian-transcribe for me.
-Choose the macOS or Windows installation path for my computer,
-and stop only when I need to scan Feishu, paste folder links, or enter an API key.
-Run setup checks and the simulated tests before enabling background processing.
-```
+## Daily use
 
-Manual guides:
+Upload a recording to the inbox in Feishu/Lark Drive. Once processing completes, open the configured results folder or find the generated Markdown in `output/minutes/`.
 
-- [macOS](docs/setup-macos.md)
-- [Windows 10/11](docs/setup-windows.md)
-- [Phone and desktop upload](docs/upload-from-phone.md)
-- [FAQ](docs/faq.md)
-- [Meeting notes benchmark and cost guide](docs/summary-benchmark.md)
+[Upload from a phone or computer](docs/upload-from-phone.md) · [Troubleshooting](docs/troubleshooting.md)
 
-The setup guides use the current `master` source. Existing Git installations can update with `git pull --ff-only` and keep their local configuration. [Releases](https://github.com/chenmozhe008/shandian-transcribe/releases) contains versioned source snapshots.
-- [Project landing page](https://chenmozhe008.github.io/shandian-transcribe/)
+## Benchmarks and data handling
 
-Depending on the Feishu version, Cloud Drive may be called Cloud Docs and the upload button may appear as `+`. Open the inbox folder and choose Upload File.
+- **Transcription.** A 150-second Mandarin meeting excerpt took 48.8 seconds by default on an Apple M2, and about 22–23 seconds with optional acceleration. [Transcription benchmark and methodology](docs/local-transcription.md)
+- **Notes.** Local Qwen3 took 3:24–4:53 to summarize three transcripts from 20–24 minute meetings. [Local/API timings, quality checks, and cost estimates](docs/summary-benchmark.md)
+- **Data handling.** Feishu/Lark receives uploads and optional published results. Transcription runs on the processing computer. API notes send the transcript to the configured provider. [API configuration and key storage](docs/setup-api.md)
 
-Both platforms use the same wizard:
+## Documentation
 
-```bash
-python scripts/setup.py
-python scripts/setup_check.py
-```
-
-## Output
-
-![Sanitized AI notes preview](docs/assets/sample-minutes-preview.jpg)
-
-The output consists of two documents: AI notes include an overview, outline, todos, chapters, decisions, and quotes; the full transcript remains separate. The recommended default template works for general meetings, while optional templates cover customer conversations, interviews, podcasts, courses, training, projects, research, reviews, and dictation. See the [sample notes](examples/sample-minutes.md) and [sample transcript](examples/sample-transcript.txt).
-
-Single-speaker recordings do not show meaningless `Speaker 1` labels. Multi-speaker recordings keep numbered labels in the smart chapters to tell viewpoints apart.
-
-The two-document result is meant to support both fast review and careful verification, rather than forcing users to choose between a short summary and raw text.
-
-## Privacy
-
-Transcription runs locally. In setup, choose **Transcript only** (default for new installs), **Local AI notes** with [Ollama](docs/setup-local-summary.md), or **API notes** with your own OpenAI-compatible provider. Only API notes need a model key. Feishu/Lark remains the upload and publishing channel. API keys stay in the local `.env` file and must never be committed.
-
-## Scope
-
-This repository intentionally stays small: ingest, transcription, notes, publishing, and notification. It does not include the private project's task dashboards, approval cards, AI execution system, or iOS app.
-
-## First recording
-
-1. Upload a clear recording longer than 30 seconds to your Feishu inbox.
-2. Confirm that the file appears in the inbox.
-3. Keep the processing computer powered on and online.
-4. Wait for the Feishu completion notification. If it does not arrive, use [troubleshooting](docs/troubleshooting.md).
-
-## Contributing
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md). Please remove tokens, IDs, local paths, recordings, and transcripts before opening an issue.
-
-If the project saves you time, star it and share the [sanitized output example](examples/sample-minutes.md). Please use only recordings and screenshots that are safe to share.
-
-## License
-
-[MIT](LICENSE)
+[Feishu/Lark authorization](docs/setup-feishu-app.md) · [Notes templates](prompts/README.md) · [FAQ](docs/faq.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)

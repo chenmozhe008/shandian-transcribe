@@ -1,83 +1,43 @@
-# 飞书配置
+# 飞书文件夹、账号授权和通知
 
-普通用户只需要：登录 lark-cli、建立两个文件夹。快捷指令自建应用和旧 Webhook 都是高级选项。
+闪电录音转写使用飞书云盘接收录音，并按配置归档文档和发送完成消息。本页适用于完成平台依赖安装后的首次授权，也可用于修复已有配置。
 
-## 1. lark-cli 授权（必做）
+## 1. 准备文件夹
+
+| 飞书云盘文件夹 | 作用 |
+| --- | --- |
+| **录音收件箱** | 存放手机或电脑上传的录音。电脑接收后，会尝试将文件移入同目录下的「已接收原始音频」。 |
+| **录音结果** | 存放生成的文字稿和可选的纪要。仅需本地 Markdown 时，可在向导中将结果文件夹设为空。 |
+
+打开需要配置的文件夹，从浏览器地址栏复制完整链接，例如 `https://your-team.feishu.cn/drive/folder/FOLDER_TOKEN`。运行对应平台安装指南的配置向导时，粘贴完整链接即可。
+
+## 2. 授权当前账号
+
+安装飞书 CLI 后运行：
 
 ```bash
-npm install -g @larksuite/cli
 lark-cli auth login --domain drive,docs --scope "im:message.send_as_user im:message"
 lark-cli auth status --json
 ```
 
-授权包含：
+在浏览器或飞书中确认账号与操作权限。如果 CLI 提示尚未配置应用，先按照 [飞书 CLI 官方说明](https://github.com/larksuite/cli#configure--use) 运行 `lark-cli config init`。
 
-- 读取“录音收件箱”中的音频；
-- 创建和导入飞书文档；
-- 用当前飞书账号给自己发送完成/失败消息。
+确认登录账号可访问录音收件箱。如果启用文档回传，还需要能够在结果文件夹中创建文档。启用完成和失败通知时，确认账号获准发送飞书消息。
 
-它不需要你创建飞书自建应用。
+## 3. 设置通知
 
-## 2. 建立文件夹（必做）
+在 [macOS](setup-macos.md) 或 [Windows](setup-windows.md) 配置向导中，选择是否接收飞书通知。启用时，默认以当前授权账号向自己发送消息；选择关闭可只在飞书文档或本地查看结果。
 
-在飞书云盘建立：
+如需验证消息权限，按平台指南运行 `setup_check.py --test-notification`。此操作会发出一条真实测试消息。
 
-- `录音收件箱`：上传新录音；
-- `录音结果`：接收智能纪要和文字稿。
+已有群机器人通知也可通过 `config.json` 中的 `feishu_notify_mode: webhook` 与 `feishu_notify_webhook` 继续使用。
 
-首次接收音频后，程序会在“录音收件箱”下自动建立 `已接收原始音频` 子文件夹，用来保留已经由电脑接手的原始音频。
+## 高级配置
 
-打开文件夹，复制浏览器地址栏完整链接，例如：
+iPhone 快捷指令调用飞书文件上传 API 时，需要单独为自建应用申请上传权限并提供文件夹访问权限。[快捷指令说明](upload-from-phone.md#iphone-快捷指令高级)
 
-```text
-https://your-team.feishu.cn/drive/folder/FOLDER_TOKEN
-```
+## 授权和归档故障
 
-运行 `python scripts/setup.py`，把链接直接粘进去。程序自己提取 token。
-
-## 3. 结果通知（默认）
-
-新安装默认：
-
-```json
-{
-  "feishu_notify_mode": "direct",
-  "feishu_notify_user_id": "auto"
-}
-```
-
-程序从 lark-cli 自动识别当前账号，完成后直接发飞书消息，不需要建群、加机器人或复制 Webhook。
-
-验证：
-
-```bash
-python scripts/setup_check.py --test-notification
-```
-
-这条命令会发送真实测试消息。
-
-## 4. 群机器人 Webhook（旧配置兼容）
-
-已有用户可以继续使用：
-
-```json
-{
-  "feishu_notify_mode": "webhook",
-  "feishu_notify_webhook": "YOUR_WEBHOOK_URL"
-}
-```
-
-新用户通常不需要这条路径。Webhook 只保留兼容和团队群通知场景。
-
-## 5. iPhone 快捷指令自建应用（高级）
-
-只有想让快捷指令直接调用飞书 API 上传时才需要 App ID / App Secret。日常手动上传、电脑拖拽、转写、纪要和结果通知都不依赖它。
-
-配置步骤见 [手机上传教程](upload-from-phone.md#iphone-快捷指令高级)。App Secret 不要发给任何人、不要截图、不要提交 GitHub。
-
-## 常见问题
-
-- 登录链接打不开：运行 `lark-cli auth qrcode` 用飞书扫码。
-- 下载无权限：重新授权 `drive,docs`，并确认账号能打开“录音收件箱”。
-- 消息无权限：重新申请 `im:message.send_as_user im:message` scope。
-- 录音结果里没有文档：检查“录音结果”文件夹链接和编辑权限。
+- **文件下载失败**。重新检查 `drive,docs` 授权，并用同一账号打开收件箱验证权限。
+- **消息发送失败**。检查 `im:message.send_as_user` 与 `im:message` 权限和当前登录账号。
+- **结果未出现在飞书**。查看 `output/minutes/` 是否已有稿件，再核对结果文件夹链接及编辑权限。

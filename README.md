@@ -1,262 +1,80 @@
-**简体中文** | [English](README.en.md)
+**简体中文** · [English](README.en.md)
 
-# 闪电录音转写 · 本地录音转文字与自动会议纪要
+# 闪电录音转写
 
-**Shandian Transcribe** 是开源 AI 录音工作流。
+**本地录音转文字、说话人区分与自动会议纪要。**
 
-录完上传，剩下不用管：把手机或电脑里的录音放进飞书云盘，Mac 或 Windows 自动完成录音转文字、本地转写、AI 智能纪要、飞书归档和结果通知。
+闪电录音转写（Shandian Transcribe）是一套面向 macOS 和 Windows 的开源录音处理工具。录音上传至飞书云盘后，电脑自动执行本地转写，生成带时间戳的文字稿，并按配置将文字稿与纪要分别归档至飞书。
 
-[![macOS](https://img.shields.io/badge/macOS-supported-black)](docs/setup-macos.md)
-[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-blue)](docs/setup-windows.md)
-[![CI](https://github.com/chenmozhe008/shandian-transcribe/actions/workflows/ci.yml/badge.svg)](https://github.com/chenmozhe008/shandian-transcribe/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[macOS 安装](docs/setup-macos.md) · [Windows 10/11 安装](docs/setup-windows.md) · [查看成品](#输出示例) · [项目网站](https://chenmozhe008.github.io/shandian-transcribe/)
 
-适合会议、采访、课程、客户沟通等大量长录音。你不用再逐条下载、转写、复制、整理和归档，也不用一直盯着处理进度。
+[![CI](https://github.com/chenmozhe008/shandian-transcribe/actions/workflows/ci.yml/badge.svg)](https://github.com/chenmozhe008/shandian-transcribe/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-[安装与升级](#最快安装) · [转写架构与多人录音实测](docs/local-transcription.md) · [脱敏纪要示例](examples/sample-minutes.md) · [项目网站](https://chenmozhe008.github.io/shandian-transcribe/)
+## 输出示例
 
-**2026 年 11 月更新。** 同一段 150 秒多人中文会议在 Apple M2 上，开源版默认转写从 83.8 秒降到 48.8 秒，启用可选 CAM++ ONNX 加速后复跑约 22–23 秒。逐字稿、时间戳和说话人标签一致。计时覆盖本地逐字稿生成。[测试口径及结果](docs/local-transcription.md#真实多人中文会议实测)
+[智能纪要](examples/sample-minutes.md) · [同一条录音的完整文字稿](examples/sample-transcript.txt)
 
-## 为什么会需要它？
+<a href="examples/sample-minutes.md"><img src="docs/assets/sample-minutes-preview.jpg" alt="纪要示例，展示主题大纲、时间要求和待办" width="720"></a>
 
-录音本身很容易，真正费时间的是录完以后：上传到不同工具、等待转写、整理重点、提取待办、重新命名，再把结果放回团队正在使用的地方。
+示例用于展示文档结构，内容为演示用例。日常处理中，文字稿用于检索和核对原话，纪要用于浏览重点、章节、待办和决策。开启飞书结果归档和消息通知后，两份文档的链接会放在同一条完成消息里。
 
-闪电录音转写把录音上传、转写、整理和归档连成一条可以长期运行的工作流。你只负责录音和上传，电脑负责转写、会议录音自动总结、提取待办和归档；完成后，结果仍然回到飞书，而不是散落在另一个临时工具里。
+## 主要功能
 
-## 核心优势
+- **本地转写与说话人区分**。FunASR / SenseVoice 在电脑上识别录音，提供分段时间戳和说话人编号，便于查找原话。转写无需模型 API Key，也不消耗飞书妙记的转写分钟数。
+- **多设备上传，飞书归档**。iPhone、Android 和电脑可以向同一个飞书文件夹上传文件。后台任务默认每 3 分钟检查一次，识别完成后按配置归档并通知。
+- **三种出稿方式**。可以只生成文字稿，用 Ollama 在本机生成纪要草稿，也可以接入 DeepSeek 或其他兼容 API。内置会议、访谈、课程、客户沟通等 10 种模板，支持自定义 Markdown 提示词。
+- **中断后按阶段恢复**。电脑关机时，未下载的录音保留在飞书。恢复运行后继续处理。已生成的文字稿可以复用，通知失败可单独重试。
 
-| 优势 | 对你有什么用 |
-|---|---|
-| 本地开源转写 | FunASR / SenseVoice 在自己的电脑上运行，不消耗飞书妙记转写分钟数，适合大量、长期和长录音 |
-| 不只是逐字稿 | 自动生成标题、总览、主题大纲、待办、章节、关键决策和文字记录 |
-| 手机和电脑统一入口 | iPhone、Android、微信下载音频和电脑文件都进入同一个飞书“录音收件箱” |
-| 默认好用，也能按场景改 | 默认使用成熟的通用智能纪要，另有客户、访谈、播客、课程、培训、项目、调研、复盘和口述模板 |
-| 关机重启能续跑 | 电脑临时关机、程序中断或通知失败后，会从已有阶段继续，避免重复转写和重复建文档 |
-| 隐私和费用更可控 | 音频转写不交给第三方转写服务；纪要可在本机生成，或使用你选择的模型 API |
-| 普通用户也能部署 | 支持 macOS、Windows 10/11；可让自己常用的 AI 编程工具按说明安装和自检 |
+| 场景 | 典型用法 |
+| --- | --- |
+| 会议与客户沟通 | 从纪要查阅待办、时间要求和决策，再用逐字稿核对关键表述。 |
+| 采访与调研 | 按说话人及时间戳查找引文，回听对应音频。 |
+| 课程与培训 | 保留完整讲述，按纪要章节定位主题。 |
 
-本地转写不按分钟收费，但电脑运行、电力以及可选的 AI 纪要 API 仍可能产生少量成本。本项目强调的是可控和可持续，不宣传无法保证的“绝对零成本”。
+## 安装与首次运行
 
-## 适合这些场景
+使用一台可以运行处理任务的 Mac 或 Windows 电脑，以及有权限访问录音文件夹的飞书账号。按照对应平台指南安装依赖，完成飞书授权与配置向导。
 
-- 每天会议很多，希望录完自动形成结构化纪要；
-- 采访、调研和客户沟通时间长，人工整理成本高；
-- 课程、培训、直播或播客录音需要持续沉淀为文字资料；
-- 团队已经使用飞书，希望上传、通知、文档和后续协作都留在飞书；
-- 对纪要格式、行业术语和待办提取有自己的要求，不想被固定模板限制。
+[macOS 安装与首次试跑](docs/setup-macos.md) · [Windows 10/11 安装与首次试跑](docs/setup-windows.md)
 
-## 30 秒看懂
+首次建议选择 **只转写**，上传一条 30 秒以上的清晰录音，确认已获得文字稿后再开启后台处理。配置后可随时重跑向导切换模式。
 
-```mermaid
-flowchart LR
-    A[手机录音或电脑音频] --> B[上传到飞书“录音收件箱”]
-    B --> C[电脑自动接手]
-    C --> D[本地 FunASR 转写]
-    D --> E[AI 生成智能纪要]
-    E --> F[飞书文档归档]
-    F --> G[飞书消息通知]
-```
-
-电脑临时关机没有关系：录音留在飞书“录音收件箱”，开机后自动接着处理。电脑关机时本地程序无法主动发“离线通知”，真正接手、完成或失败后才会通知。
-
-## 它和飞书妙记怎么选？
-
-| 你的情况 | 更合适的选择 | 原因 |
-|---|---|---|
-| 偶尔转几条，希望手机里一步完成 | 飞书妙记 | 原生体验更省事，不值得为少量录音部署电脑端服务 |
-| 长录音多，转写额度经常不够 | 闪电录音转写 | 本地转写不消耗妙记分钟数，可持续批量处理 |
-| 想自定义纪要结构和行业术语 | 闪电录音转写 | 模板和提示词由自己控制 |
-| 需要关机后继续、失败后重试 | 闪电录音转写 | 每条录音都有独立任务状态和恢复机制 |
-| 不使用飞书 | 其他工具 | 本项目把飞书作为上传、归档和通知入口 |
-
-本项目不是飞书妙记的完整复刻。它解决的是“大量录音、本地转写、自定义整理、结果仍回到飞书”这条链路。
-
-## 最快安装
-
-**一次配置，日常只需手机上传。** 安装转写环境后运行 `python scripts/setup.py`，填飞书文件夹，选一次出稿方式。
-
-| 向导选项 | 得到什么 | 需要什么 |
+| 模式 | 产物 | 模型费用与要求 |
 | --- | --- | --- |
-| **1. 只转写**（新装默认） | 带时间的完整文字稿 | 本地转写环境，无需模型 Key |
-| **2. 本地 AI 纪要** | 完整文字稿和本机生成的纪要草稿 | [Ollama 和 Qwen3](docs/setup-local-summary.md)，无需模型 Key |
-| **3. API 智能纪要** | 完整文字稿和 API 生成的 AI 纪要 | [DeepSeek 或兼容模型服务](docs/setup-api.md) 的 Key |
+| **只转写**（新装默认） | 带时间戳的文字稿 | 无需模型 Key |
+| **本地 AI 纪要** | 文字稿和纪要草稿 | 安装 [Ollama 和本地模型](docs/setup-local-summary.md)，无需模型 Key |
+| **API 智能纪要** | 文字稿和智能纪要 | 使用 [DeepSeek 或兼容 API](docs/setup-api.md)，按服务商用量计费 |
 
-三种模式的语音识别都在电脑上运行。手机投递和飞书文档归档需要联网。第一条试跑成功后开启后台任务，以后可以随时重跑向导换模式。
+<details>
+<summary>使用 AI 编程工具辅助安装</summary>
 
-处理分两步。FunASR 先从录音生成逐字稿，再由 Ollama 或所选 API 读文字稿、整理纪要。本地模型生成的纪要带草稿标记，并保留独立文字稿供核对。[约 20 分钟会议的纪要耗时、质量和成本对照](docs/summary-benchmark.md)
-
-### 方式 A：让 AI 工具帮你安装
-
-把下面这段发给你已经在用的 AI Agent 工具即可。国外的 Claude Code、Codex、龙虾，国产的 WorkBuddy、Trea、Zcode 等，任选一个都可以。
+把以下要求发给你已经在使用的工具。飞书登录及授权在浏览器内由你确认，API Key 只在本机输入。
 
 ```text
-帮我部署 https://github.com/chenmozhe008/shandian-transcribe
-根据我的电脑选择 macOS 或 Windows 安装路径。
-需要扫码、粘贴飞书文件夹链接或填写 API Key 时再让我操作，
-最后必须跑环境自检和模拟测试。
+请按 https://github.com/chenmozhe008/shandian-transcribe 的对应平台文档安装。
+使用“只转写”完成首次试跑，先执行环境自检。飞书授权和文件夹链接由我提供。
+首次生成文字稿并核对后，再配置后台任务。
 ```
 
-### 方式 B：自己安装
+</details>
 
-- [macOS 完整安装](docs/setup-macos.md)
-- [Windows 10/11 完整安装](docs/setup-windows.md)
-
-安装指南默认使用 GitHub 的 `master` 源码。已经克隆过的用户可运行 `git pull --ff-only`，保留已有的本地配置。需要固定旧版本时，可从 [Releases](https://github.com/chenmozhe008/shandian-transcribe/releases) 选择历史源码快照。
-
-原项目目录可以继续使用。要更新本地克隆的远程地址，在该目录运行：
-
-```bash
-git remote set-url origin https://github.com/chenmozhe008/shandian-transcribe.git
-git pull --ff-only
-```
-
-安装核心依赖后，两边都用同一个配置向导：
-
-```bash
-python scripts/setup.py
-python scripts/setup_check.py
-```
-
-向导会让你完成：
-
-1. 粘贴飞书“录音收件箱”和“录音结果”文件夹链接；
-2. 选择出稿方式。只有 API 纪要会询问 Key，Key 只写本机 `.env`；
-3. 用已有飞书授权识别账号，选择是否给自己发结果消息；
-4. 运行自检后，上传一条短录音，完成首次试跑。
-
-不需要手工截取 folder token，也不需要为了通知创建群机器人 Webhook。
+已有 Git 安装可在原目录运行 `git pull --ff-only` 更新。需要手动下载时，可获取 [当前源码 ZIP](https://github.com/chenmozhe008/shandian-transcribe/archive/refs/heads/master.zip) 或 [历史版本源码](https://github.com/chenmozhe008/shandian-transcribe/releases)。
 
 ## 日常使用
 
-| 录音在哪里 | 推荐上传方法 |
-|---|---|
-| 电脑、微信或网盘 | 直接拖进飞书“录音收件箱”，最简单 |
-| iPhone 语音备忘录 | 存到“文件” → 飞书“云盘” → 录音收件箱 → 右下角“上传” → 选择文件 |
-| Android 系统录音机 | 飞书“云盘” → 录音收件箱 → 右下角“上传” → 选择录音 |
+录音或视频上传到飞书云盘的「录音收件箱」。电脑运行后台任务时会自动处理。设置了「录音结果」文件夹的用户可在飞书查看文档，也可以在处理电脑的 `output/minutes/` 找到 Markdown 文件。
 
-第一次找到“录音收件箱”后，可以把它加入飞书“收藏”，以后少找一层目录；不收藏也不影响上传。完整步骤见 [手机和电脑上传教程](docs/upload-from-phone.md)。
+[iPhone、Android 和电脑上传步骤](docs/upload-from-phone.md) · [查看处理状态与排查问题](docs/troubleshooting.md)
 
-飞书移动端不同版本里，“云盘”可能显示为“云文档”，上传按钮也可能显示为 `+`。进入“录音收件箱”后选择“上传文件”即可。
+## 实测与数据处理
 
-手机只负责上传，电脑负责转写和整理。默认每 3 分钟检查一次新录音。
+- **转写**。在 Apple M2 上，150 秒中文多人会议的默认本地转写用时 48.8 秒。启用可选加速后约 22–23 秒，计时到逐字稿生成。[转写与说话人实测](docs/local-transcription.md)
+- **纪要**。从已有逐字稿开始，三条约 20–24 分钟的会议使用本地 Qwen3 4B Instruct 生成纪要，用时 3 分 24 秒至 4 分 53 秒。对比页同时列出 DeepSeek 历史用时、成本估算和质量抽查。[纪要耗时、质量与费用](docs/summary-benchmark.md)
+- **数据去向**。飞书用于接收录音和按配置归档文档。音频识别在处理电脑上运行；选择 API 纪要时，程序把文字稿交给所配置的模型服务处理。纪要中的金额、期限、负责人及决策可用文字稿复核。[模型配置与 Key 管理](docs/setup-api.md)
 
-## 结果长什么样？
+## 文档
 
-![脱敏的智能纪要示例](docs/assets/sample-minutes-preview.jpg)
-
-截图来自仓库内的 [脱敏示例纪要](examples/sample-minutes.md)，展示标题、摘要、主题大纲和待办的实际排版。
-
-使用本地或 API 纪要时，每条录音可生成两篇独立的飞书文档。「只转写」只发布文字稿。
-
-```text
-智能纪要
-主题大纲
-待办
-智能章节
-关键决策
-金句时刻
-
-文字稿
-带时间戳的完整文字记录
-```
-
-完成后飞书只发送一条通知，其中提供“打开智能纪要”和“打开文字稿”两个入口。标题会根据内容生成；单人录音不会显示没有意义的“说话人1”，多人录音会在智能章节中保留编号区分观点。查看 [脱敏结果示例](examples/sample-minutes.md) 和 [对应文字记录](examples/sample-transcript.txt)。
-
-这意味着你拿到的不是一份需要重新阅读和加工的原始文本，而是一组可分别浏览、检索、分享和继续协作的工作文档。
-
-## 自定义纪要
-
-`config.json` 中选择内置模板：
-
-```json
-"summary_template": "meeting"
-```
-
-默认直接使用 `meeting`，它是经过真实使用调整的通用智能纪要。其他可选值：
-
-- `meeting`：默认智能纪要（推荐）
-- `customer`：客户沟通
-- `interview`：访谈整理
-- `podcast`：自媒体 / 播客
-- `course`：课程笔记
-- `training`：培训 / 分享
-- `project`：项目沟通
-- `research`：调研 / 座谈
-- `review`：工作复盘
-- `dictation`：灵感口述
-
-想完全自定义，就把要求写进一个 Markdown 文件，再填写：
-
-```json
-"summary_prompt_file": "prompts/my-template.md"
-```
-
-内置模板都在 [prompts](prompts/README.md)，可以直接复制修改。
-
-## 稳定性和恢复
-
-- 新安装使用仓库实跑验证过的 FunASR/ModelScope 核心版本；环境自检会显示实际版本，避免依赖静默升级后难以排查。
-- 每条录音有独立任务包和状态，不靠内存记进度。
-- 电脑关机或进程中断后，会从转写、纪要或发布阶段继续。
-- 上一轮真的还在运行时，新一轮会跳过，避免重复转写。
-- 断电留下的死锁会在开机后立即清理，不会再等待数小时。
-- 同一飞书文件只处理一次；电脑接收到原音频后，会移入“录音收件箱”里的“已接收原始音频”子文件夹。
-- 纪要已发布但通知失败时，只补发通知，不重复创建文档。
-
-状态和排错位置见 [故障恢复指南](docs/troubleshooting.md)。
-
-## 隐私和费用
-
-- 音频转写在本机运行，不上传第三方转写服务。
-- API 纪要会把文字发给你配置的模型服务。本地 AI 纪要使用电脑里的 Ollama。
-- 不需要 AI 纪要时，可把 `summary_enabled` 设为 `false`。
-- API Key 只放 `.env`，不要粘进聊天、截图、README 或 `config.json`。
-- 纪要默认使用配置项 `summary_model: deepseek-flash`。调用费用随服务商、模型和文本长度而变化。
-- 也可以使用任何兼容 OpenAI Chat Completions 的模型服务，只需替换 API 地址、模型名和 Key 环境变量名。
-- 模型价格和名称会变化，请以 [DeepSeek 官方价格页](https://api-docs.deepseek.com/zh-cn/quick_start/pricing)或所选服务商文档为准。
-
-详细配置见 [模型 API 与 Key 安全说明](docs/setup-api.md)。
-
-## 第一次使用建议
-
-1. 先上传一条 30 秒以上、能听清人声的录音；
-2. 在飞书“录音收件箱”确认文件已经出现；
-3. 保持处理电脑开机联网，等待飞书完成通知；
-4. 没有收到结果时，按 [故障恢复指南](docs/troubleshooting.md) 排查。
-
-## 文档导航
-
-- [macOS 安装](docs/setup-macos.md)
-- [Windows 10/11 安装](docs/setup-windows.md)
-- [飞书文件夹和消息授权](docs/setup-feishu-app.md)
-- [iPhone / Android / 电脑上传](docs/upload-from-phone.md)
-- [DeepSeek API 与 Key](docs/setup-api.md)
-- [Ollama 本地 AI 纪要](docs/setup-local-summary.md)
-- [故障恢复](docs/troubleshooting.md)
-- [转写架构、说话人区分与性能实测](docs/local-transcription.md)
-- [纪要模板](prompts/README.md)
-- [结果示例](examples/sample-minutes.md)
-- [AI 录音工作流常见问题](docs/faq.md)
-- [同类工具与使用模式调研](docs/maintainers/workflow-research.md)
-- [独立项目页](https://chenmozhe008.github.io/shandian-transcribe/)
-
-## 项目边界
-
-这个仓库刻意保持轻量，只做：拉取、转写、纪要、发布和通知。
-
-它不会加入私有主系统里的多维表工作台、每日确认卡、任务分流、Codex/Claude 自动执行或 iOS App。保持边界清楚，普通用户才有可能自己装好并维护。
-
-## 参与和反馈
-
-遇到问题，请按 [贡献指南](CONTRIBUTING.md) 提 Issue。附上系统版本、执行步骤、`status.json` 状态和已脱敏日志，比只说“不能用”更容易定位。
-
-如果这个项目帮你省下了整理录音的时间：
-
-1. 点一个 Star，让更多需要大量录音转写的人看到它；
-2. 把 [脱敏结果示例](examples/sample-minutes.md) 发给可能用得上的同事；
-3. 分享时只介绍自己实际使用过的能力，并使用脱敏录音和截图；
-4. 遇到问题或有通用改进，提交 Issue 或 PR。
-
-## License
-
-[MIT](LICENSE)
+- [飞书文件夹、账号授权和通知](docs/setup-feishu-app.md)
+- [纪要模板和自定义提示词](prompts/README.md)
+- [常见问题](docs/faq.md) · [故障恢复](docs/troubleshooting.md)
+- [更新记录](CHANGELOG.md) · [贡献与反馈](CONTRIBUTING.md) · [维护者文档](docs/maintainers/README.md)
