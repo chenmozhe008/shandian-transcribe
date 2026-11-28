@@ -38,6 +38,20 @@ last_modified_at: 2026-11-28
 
 [AISHELL-4 公开语料](https://www.openslr.org/111/) · [加速改动 bcc56da](https://github.com/chenmozhe008/shandian-transcribe/commit/bcc56daebebddd2d8a5d31dffb209fa3a583f500) · [验证矩阵](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/maintainers/validation.md)
 
+## 开源转写引擎对照
+
+用上述同一段 150 秒会议和 AISHELL-4 人工标注复核。表中分人错误率合计漏检、误检和错分，有重叠的发言也计入。按说话人归组字错率同时反映文字错误和说话人归属。两项越低越好。
+
+| 转写和分人组合 | 本地耗时 | 标签数（人工标注 3） | 分人错误率 | 按说话人归组字错率 |
+| --- | ---: | ---: | ---: | ---: |
+| SenseVoice + CAM++，项目现有输出 | 默认 48.8 秒，可选加速 21.8–22.7 秒 | 4 | 25.63% | 47.90% |
+| MOSS-Transcribe-Diarize 0.9B Q5 Metal | 62.9 秒 | 3 | 6.05% | 12.44% |
+| SenseVoice + FluidAudio | 38.1 秒 | 2 | 30.81% | 63.36% |
+
+这些是同一台 Mac 的分批测量。项目默认路径计入完整本地任务，MOSS 和 FluidAudio 试跑为各自原型的本地处理耗时。MOSS 在该会话的分人和识别得分更好，但慢于现有加速组合。FluidAudio 组合将两位发言者合并到同一个标签。需要更可靠的分人时，MOSS 值得补测更长的原音频。Qwen3-ASR 和 FireRedASR2S 可对照中文口音和中英混语，会议应用还需要接上分人并验证时间轴。
+
+[MOSS 转写与分人](https://github.com/OpenMOSS/MOSS-Transcribe-Diarize) · [FluidAudio 分人](https://github.com/FluidInference/FluidAudio) · [Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR) · [FireRedASR2S](https://github.com/FireRedTeam/FireRedASR2S)
+
 ## 安装、升级与数据去向
 
 已有 Git 克隆可以用 `git pull --ff-only` 更新，继续使用原来的 `config.json` 和 ASR 虚拟环境。新装用户可按平台指南从 GitHub 主分支安装。可选 ONNX 加速的安装和配置写在 macOS 指南里。
