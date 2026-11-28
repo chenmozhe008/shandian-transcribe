@@ -1,4 +1,4 @@
-# 维护者：recording-inbox 推广与分享素材
+# 维护者：闪电录音转写 推广与分享素材
 
 > 仅供项目作者、维护者和内容制作使用，不是普通用户的安装或使用入口。
 
@@ -8,8 +8,8 @@
 
 以下入口已经真实发布，不要重复投稿：
 
-- [GitHub v0.2.0 Release](https://github.com/chenmozhe008/recording-inbox/releases/tag/v0.2.0)；
-- [独立项目页](https://chenmozhe008.github.io/recording-inbox/)；
+- [GitHub v0.2.0 Release](https://github.com/chenmozhe008/shandian-transcribe/releases/tag/v0.2.0)；
+- [独立项目页](https://chenmozhe008.github.io/shandian-transcribe/)；
 - [GitHubDaily 项目推荐 #937](https://github.com/GitHubDaily/GitHubDaily/issues/937)；
 - [HelloGitHub 开源推荐 #3431](https://github.com/521xueweihan/HelloGitHub/issues/3431)；
 - [阮一峰科技爱好者周刊投稿 #10668](https://github.com/ruanyf/weekly/issues/10668)；
@@ -70,18 +70,18 @@
 
 ### GitHub 分享短文案
 
-我把自己每天使用的录音整理链路做成了开源项目 `recording-inbox`。
+我把自己每天使用的录音整理链路做成了开源项目 闪电录音转写。
 
 手机或电脑把音频上传到飞书 inbox，Mac/Windows 自动本地转写，再生成带摘要、待办和章节的智能纪要，以及一篇完整文字稿；完成后飞书只提醒一次，消息里可分别打开两篇文档。转写不消耗妙记分钟数，纪要模板和提示词也能自己改。
 
 仓库已经补齐配置向导、自检、断电续跑、Windows/macOS 教程、脱敏示例和跨平台 CI。
 
-项目地址：https://github.com/chenmozhe008/recording-inbox
+项目地址：https://github.com/chenmozhe008/shandian-transcribe
 
 ### GitHub Release 标题
 
 ```text
-recording-inbox v0.2.0：智能纪要与完整文字稿双文档
+闪电录音转写 v0.2.0：智能纪要与完整文字稿双文档
 ```
 
 ### GitHub Release 摘要
@@ -116,7 +116,7 @@ recording-inbox v0.2.0：智能纪要与完整文字稿双文档
 ```text
 会议和客户沟通一多，真正麻烦的不是录音，而是录完以后还要上传、转写、整理重点、提取待办、重新命名和归档。
 
-我把自己一直在用的流程整理成了一个开源项目：recording-inbox。
+我把自己一直在用的流程整理成了一个开源项目：闪电录音转写。
 
 使用方式很简单：
 1. 手机或电脑把音频上传到飞书云盘 inbox；
@@ -128,7 +128,7 @@ recording-inbox v0.2.0：智能纪要与完整文字稿双文档
 
 目前仓库有 macOS、Windows 10/11 安装教程，也能让 Codex、Claude Code 或 Cursor 按说明帮忙部署。
 
-GitHub：github.com/chenmozhe008/recording-inbox
+GitHub：github.com/chenmozhe008/shandian-transcribe
 ```
 
 建议标签：
@@ -154,13 +154,13 @@ GitHub：github.com/chenmozhe008/recording-inbox
 
 但当录音变成每天的工作资料，问题就不只是“语音转文字”了。文件从哪里进来、电脑关机后怎么办、转写失败是否重试、怎样提取待办、结果放在哪里，这些才决定一套工具能不能长期用。
 
-我因此把自己的流程整理成了 recording-inbox：iPhone、Android 或电脑音频统一上传到飞书云盘；Mac/Windows 使用 FunASR 在本地转写；再按会议、访谈、课程或项目模板生成智能纪要，并单独保留完整文字稿；最后把两篇文档和完成通知送回飞书。
+我因此把自己的流程整理成了 闪电录音转写：iPhone、Android 或电脑音频统一上传到飞书云盘；Mac/Windows 使用 FunASR 在本地转写；再按会议、访谈、课程或项目模板生成智能纪要，并单独保留完整文字稿；最后把两篇文档和完成通知送回飞书。
 
 它的取舍很明确：第一次需要部署电脑端服务，手机上传也不是原生一键，但后续可以持续处理大量长录音，转写不消耗妙记分钟数，纪要结构和行业术语也由自己控制。
 
 项目提供安装向导、自检、断电续跑、失败重试、脱敏示例、验证矩阵和跨平台 CI。没有把尚未完成的真机验证包装成已完成。
 
-项目地址：https://github.com/chenmozhe008/recording-inbox
+项目地址：https://github.com/chenmozhe008/shandian-transcribe
 ```
 
 ## 即刻 / 微博 / 朋友圈
@@ -169,7 +169,7 @@ GitHub：github.com/chenmozhe008/recording-inbox
 
 ```text
 把自己每天用的录音整理链路开源了：手机/电脑音频传进飞书，Mac 或 Windows 本地转写，AI 自动生成智能纪要和独立文字稿，完成后飞书只提醒一次，两个入口分别打开。适合长录音多、妙记额度不够、又想自定义纪要的人。
-https://github.com/chenmozhe008/recording-inbox
+https://github.com/chenmozhe008/shandian-transcribe
 ```
 
 ### 朋友圈自然表达
@@ -177,7 +177,7 @@ https://github.com/chenmozhe008/recording-inbox
 ```text
 最近把自己用了很久的一套录音整理流程做成了开源版。不是单纯语音转文字，而是从上传、转写、生成纪要到飞书通知的一整条链路。Mac 和 Windows 都能装，也补了普通用户教程。有类似会议/采访长录音需求的可以试试，遇到问题直接提 Issue。
 
-https://github.com/chenmozhe008/recording-inbox
+https://github.com/chenmozhe008/shandian-transcribe
 ```
 
 ## V2EX / 掘金 / 技术社区
@@ -185,13 +185,13 @@ https://github.com/chenmozhe008/recording-inbox
 ### 标题
 
 ```text
-[开源] recording-inbox：飞书 inbox + 本地 FunASR + AI 智能纪要的跨平台工作流
+[开源] 闪电录音转写：飞书 inbox + 本地 FunASR + AI 智能纪要的跨平台工作流
 ```
 
 ### 正文
 
 ```text
-分享一个从个人工作流拆出来的开源项目 recording-inbox。
+分享一个从个人工作流拆出来的开源项目 闪电录音转写。
 
 核心链路：
 Feishu Drive inbox → 本地 FunASR/SenseVoice → OpenAI 兼容 LLM → 飞书文档 → 直接消息通知。
@@ -207,7 +207,7 @@ Feishu Drive inbox → 本地 FunASR/SenseVoice → OpenAI 兼容 LLM → 飞书
 
 适合已经使用飞书、录音量比较大、希望本地转写并控制纪要格式的人。它不是飞书妙记的完整复刻，也没有把私人系统里的任务分流和 AI 自动执行硬塞进来。
 
-仓库：https://github.com/chenmozhe008/recording-inbox
+仓库：https://github.com/chenmozhe008/shandian-transcribe
 欢迎 Issue / PR，也欢迎反馈第一次安装时最难理解的步骤。
 ```
 
@@ -222,9 +222,9 @@ Feishu Drive inbox → 本地 FunASR/SenseVoice → OpenAI 兼容 LLM → 飞书
 ### 简介
 
 ```text
-演示 recording-inbox 的完整链路：上传录音、电脑自动接手、本地转写、生成智能纪要、飞书通知。支持 macOS、Windows 10/11、iPhone 和 Android 上传，纪要模板可自定义。
+演示 闪电录音转写 的完整链路：上传录音、电脑自动接手、本地转写、生成智能纪要、飞书通知。支持 macOS、Windows 10/11、iPhone 和 Android 上传，纪要模板可自定义。
 
-项目地址：https://github.com/chenmozhe008/recording-inbox
+项目地址：https://github.com/chenmozhe008/shandian-transcribe
 ```
 
 完整镜头安排见 [演示录屏脚本](demo-script.md)。
@@ -236,7 +236,7 @@ Feishu Drive inbox → 本地 FunASR/SenseVoice → OpenAI 兼容 LLM → 飞书
 ```text
 群里如果有人经常整理会议、采访或课程长录音，可以看看这个开源项目。它不是单独的转写脚本，而是把飞书上传、本地转写、智能纪要、文档归档和完成通知连起来。Mac/Windows 都有安装说明；偶尔只转几条的话继续用飞书妙记更省事。
 
-https://github.com/chenmozhe008/recording-inbox
+https://github.com/chenmozhe008/shandian-transcribe
 ```
 
 ## 发布顺序

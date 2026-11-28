@@ -1,19 +1,19 @@
 **简体中文** | [English](README.en.md)
 
-# 录音收件箱 · 本地录音转文字与自动会议纪要
+# 闪电录音转写 · 本地录音转文字与自动会议纪要
 
-`recording-inbox` 是开源 AI 录音工作流。
+**Shandian Transcribe** 是开源 AI 录音工作流。
 
 录完上传，剩下不用管：把手机或电脑里的录音放进飞书云盘，Mac 或 Windows 自动完成录音转文字、本地转写、AI 智能纪要、飞书归档和结果通知。
 
 [![macOS](https://img.shields.io/badge/macOS-supported-black)](docs/setup-macos.md)
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-blue)](docs/setup-windows.md)
-[![CI](https://github.com/chenmozhe008/recording-inbox/actions/workflows/ci.yml/badge.svg)](https://github.com/chenmozhe008/recording-inbox/actions/workflows/ci.yml)
+[![CI](https://github.com/chenmozhe008/shandian-transcribe/actions/workflows/ci.yml/badge.svg)](https://github.com/chenmozhe008/shandian-transcribe/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 适合会议、采访、课程、客户沟通等大量长录音。你不用再逐条下载、转写、复制、整理和归档，也不用一直盯着处理进度。
 
-[安装与升级](#最快安装) · [转写架构与多人录音实测](docs/local-transcription.md) · [脱敏纪要示例](examples/sample-minutes.md) · [项目网站](https://chenmozhe008.github.io/recording-inbox/)
+[安装与升级](#最快安装) · [转写架构与多人录音实测](docs/local-transcription.md) · [脱敏纪要示例](examples/sample-minutes.md) · [项目网站](https://chenmozhe008.github.io/shandian-transcribe/)
 
 **2026 年 11 月更新。** 同一段 150 秒多人中文会议在 Apple M2 上，开源版默认转写从 83.8 秒降到 48.8 秒，启用可选 CAM++ ONNX 加速后复跑约 22–23 秒。逐字稿、时间戳和说话人标签一致。计时覆盖本地逐字稿生成。[测试口径及结果](docs/local-transcription.md#真实多人中文会议实测)
 
@@ -21,7 +21,7 @@
 
 录音本身很容易，真正费时间的是录完以后：上传到不同工具、等待转写、整理重点、提取待办、重新命名，再把结果放回团队正在使用的地方。
 
-`recording-inbox` 不是单独的语音转文字脚本，而是一套可以长期运行的 AI 录音工作流。你只负责录音和上传，电脑负责转写、会议录音自动总结、提取待办和归档；完成后，结果仍然回到飞书，而不是散落在另一个临时工具里。
+闪电录音转写把录音上传、转写、整理和归档连成一条可以长期运行的工作流。你只负责录音和上传，电脑负责转写、会议录音自动总结、提取待办和归档；完成后，结果仍然回到飞书，而不是散落在另一个临时工具里。
 
 ## 核心优势
 
@@ -64,9 +64,9 @@ flowchart LR
 | 你的情况 | 更合适的选择 | 原因 |
 |---|---|---|
 | 偶尔转几条，希望手机里一步完成 | 飞书妙记 | 原生体验更省事，不值得为少量录音部署电脑端服务 |
-| 长录音多，转写额度经常不够 | recording-inbox | 本地转写不消耗妙记分钟数，可持续批量处理 |
-| 想自定义纪要结构和行业术语 | recording-inbox | 模板和提示词由自己控制 |
-| 需要关机后继续、失败后重试 | recording-inbox | 每条录音都有独立任务状态和恢复机制 |
+| 长录音多，转写额度经常不够 | 闪电录音转写 | 本地转写不消耗妙记分钟数，可持续批量处理 |
+| 想自定义纪要结构和行业术语 | 闪电录音转写 | 模板和提示词由自己控制 |
+| 需要关机后继续、失败后重试 | 闪电录音转写 | 每条录音都有独立任务状态和恢复机制 |
 | 不使用飞书 | 其他工具 | 本项目把飞书作为上传、归档和通知入口 |
 
 本项目不是飞书妙记的完整复刻。它解决的是“大量录音、本地转写、自定义整理、结果仍回到飞书”这条链路。
@@ -83,12 +83,14 @@ flowchart LR
 
 三种模式的语音识别都在电脑上运行。手机投递和飞书文档归档需要联网。第一条试跑成功后开启后台任务，以后可以随时重跑向导换模式。
 
+本地 AI 纪要使用 Ollama 和 Qwen3 4B Instruct。Apple M2 实测一段 150 秒中文多人录音，转写约 65 秒，模型已加载时生成纪要约 47 秒。模型有时会把建议误写为决策或待办，成稿带草稿标记，并保留独立文字稿供核对。[实测条件与质量说明](docs/setup-local-summary.md#实测速度和纪要质量)
+
 ### 方式 A：让 AI 工具帮你安装
 
 把下面这段发给你已经在用的 AI Agent 工具即可。国外的 Claude Code、Codex、龙虾，国产的 WorkBuddy、Trea、Zcode 等，任选一个都可以。
 
 ```text
-帮我部署 https://github.com/chenmozhe008/recording-inbox
+帮我部署 https://github.com/chenmozhe008/shandian-transcribe
 根据我的电脑选择 macOS 或 Windows 安装路径。
 需要扫码、粘贴飞书文件夹链接或填写 API Key 时再让我操作，
 最后必须跑环境自检和模拟测试。
@@ -99,7 +101,14 @@ flowchart LR
 - [macOS 完整安装](docs/setup-macos.md)
 - [Windows 10/11 完整安装](docs/setup-windows.md)
 
-安装指南默认使用 GitHub 的 `master` 源码。已经克隆过的用户可运行 `git pull --ff-only`，保留已有的本地配置。需要固定旧版本时，可从 [Releases](https://github.com/chenmozhe008/recording-inbox/releases) 选择历史源码快照。
+安装指南默认使用 GitHub 的 `master` 源码。已经克隆过的用户可运行 `git pull --ff-only`，保留已有的本地配置。需要固定旧版本时，可从 [Releases](https://github.com/chenmozhe008/shandian-transcribe/releases) 选择历史源码快照。
+
+原项目目录可以继续使用。要更新本地克隆的远程地址，在该目录运行：
+
+```bash
+git remote set-url origin https://github.com/chenmozhe008/shandian-transcribe.git
+git pull --ff-only
+```
 
 安装核心依赖后，两边都用同一个配置向导：
 
@@ -229,7 +238,7 @@ python scripts/setup_check.py
 - [结果示例](examples/sample-minutes.md)
 - [AI 录音工作流常见问题](docs/faq.md)
 - [同类工具与使用模式调研](docs/maintainers/workflow-research.md)
-- [独立项目页](https://chenmozhe008.github.io/recording-inbox/)
+- [独立项目页](https://chenmozhe008.github.io/shandian-transcribe/)
 
 ## 项目边界
 

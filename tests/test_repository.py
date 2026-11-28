@@ -94,7 +94,7 @@ class RepositoryTests(unittest.TestCase):
         root_llms = (ROOT / "llms.txt").read_text(encoding="utf-8")
         pages_llms = (ROOT / "docs" / "llms.txt").read_text(encoding="utf-8")
         self.assertEqual(root_llms, pages_llms, "仓库与项目页的 llms.txt 内容不一致")
-        self.assertIn("Canonical project URL: https://github.com/chenmozhe008/recording-inbox", root_llms)
+        self.assertIn("Canonical project URL: https://github.com/chenmozhe008/shandian-transcribe", root_llms)
         self.assertNotRegex(root_llms, r"\]\((?!https://)[^)]+\)")
 
         public_text = "\n".join(
@@ -105,11 +105,11 @@ class RepositoryTests(unittest.TestCase):
             self.assertIn(phrase, public_text, f"公开入口缺少核心检索语义：{phrase}")
 
         config = (ROOT / "docs" / "_config.yml").read_text(encoding="utf-8")
-        self.assertIn("baseurl: /recording-inbox", config)
+        self.assertIn("baseurl: /shandian-transcribe", config)
         self.assertIn("jekyll-seo-tag", config)
         self.assertIn("jekyll-sitemap", config)
         robots = (ROOT / "docs" / "robots.txt").read_text(encoding="utf-8")
-        self.assertIn("https://chenmozhe008.github.io/recording-inbox/sitemap.xml", robots)
+        self.assertIn("https://chenmozhe008.github.io/shandian-transcribe/sitemap.xml", robots)
         indexnow_key = (ROOT / "docs" / "indexnow-4f9b99d47fb3f1286004a87f75b94062.txt").read_text(
             encoding="utf-8"
         ).strip()
@@ -133,10 +133,10 @@ class RepositoryTests(unittest.TestCase):
         self.assertIsNotNone(match, "缺少 JSON-LD 软件项目信息")
         payload = json.loads(match.group(1))
         self.assertEqual(payload["@type"], "SoftwareSourceCode")
-        self.assertEqual(payload["codeRepository"], "https://github.com/chenmozhe008/recording-inbox")
+        self.assertEqual(payload["codeRepository"], "https://github.com/chenmozhe008/shandian-transcribe")
         self.assertEqual(
             payload["hasPart"]["url"],
-            "https://chenmozhe008.github.io/recording-inbox/local-transcription/",
+            "https://chenmozhe008.github.io/shandian-transcribe/local-transcription/",
         )
 
 

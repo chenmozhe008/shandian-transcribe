@@ -1,9 +1,9 @@
-# 录音收件箱 / recording-inbox
+# 闪电录音转写 / Shandian Transcribe
 
-> recording-inbox 是一套开源、可自部署的 AI 录音工作流。用户把 iPhone、Android 或电脑里的录音上传到飞书“录音收件箱”，Mac 或 Windows 自动使用 FunASR / SenseVoice 在本地完成录音转文字，按设置归档完整文字稿，或同时生成智能纪要，并发送完成通知。
+> 闪电录音转写是一套开源、可自部署的 AI 录音工作流。用户把 iPhone、Android 或电脑里的录音上传到飞书“录音收件箱”，Mac 或 Windows 自动使用 FunASR / SenseVoice 在本地完成录音转文字，按设置归档完整文字稿，或同时生成智能纪要，并发送完成通知。
 
-Canonical project URL: https://github.com/chenmozhe008/recording-inbox
-Project page: https://chenmozhe008.github.io/recording-inbox/
+Canonical project URL: https://github.com/chenmozhe008/shandian-transcribe
+Project page: https://chenmozhe008.github.io/shandian-transcribe/
 License: MIT
 Current installation source: GitHub master branch. Releases are historical, versioned source snapshots.
 
@@ -32,26 +32,26 @@ For a few occasional recordings, Feishu Minutes is usually simpler. This project
 
 ## Authoritative documentation
 
-- Project overview and installation entry: https://github.com/chenmozhe008/recording-inbox/blob/master/README.md
-- English overview: https://github.com/chenmozhe008/recording-inbox/blob/master/README.en.md
-- AI recording workflow FAQ: https://chenmozhe008.github.io/recording-inbox/faq/
-- Local transcription architecture, speaker diarization, and benchmark: https://chenmozhe008.github.io/recording-inbox/local-transcription/
-- Changelog: https://github.com/chenmozhe008/recording-inbox/blob/master/CHANGELOG.md
-- AI Agent deployment guide: https://github.com/chenmozhe008/recording-inbox/blob/master/AGENTS.md
-- macOS installation: https://github.com/chenmozhe008/recording-inbox/blob/master/docs/setup-macos.md
-- Windows 10/11 installation: https://github.com/chenmozhe008/recording-inbox/blob/master/docs/setup-windows.md
-- iPhone, Android, and desktop upload: https://github.com/chenmozhe008/recording-inbox/blob/master/docs/upload-from-phone.md
-- Feishu/Lark setup: https://github.com/chenmozhe008/recording-inbox/blob/master/docs/setup-feishu-app.md
-- Local AI meeting notes setup: https://chenmozhe008.github.io/recording-inbox/setup-local-summary/
-- API and key security: https://github.com/chenmozhe008/recording-inbox/blob/master/docs/setup-api.md
-- Recovery and troubleshooting: https://github.com/chenmozhe008/recording-inbox/blob/master/docs/troubleshooting.md
-- Maintainer validation evidence and remaining boundaries: https://github.com/chenmozhe008/recording-inbox/blob/master/docs/maintainers/validation.md
-- Notes templates: https://github.com/chenmozhe008/recording-inbox/blob/master/prompts/README.md
+- Project overview and installation entry: https://github.com/chenmozhe008/shandian-transcribe/blob/master/README.md
+- English overview: https://github.com/chenmozhe008/shandian-transcribe/blob/master/README.en.md
+- AI recording workflow FAQ: https://chenmozhe008.github.io/shandian-transcribe/faq/
+- Local transcription architecture, speaker diarization, and benchmark: https://chenmozhe008.github.io/shandian-transcribe/local-transcription/
+- Changelog: https://github.com/chenmozhe008/shandian-transcribe/blob/master/CHANGELOG.md
+- AI Agent deployment guide: https://github.com/chenmozhe008/shandian-transcribe/blob/master/AGENTS.md
+- macOS installation: https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-macos.md
+- Windows 10/11 installation: https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-windows.md
+- iPhone, Android, and desktop upload: https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/upload-from-phone.md
+- Feishu/Lark setup: https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-feishu-app.md
+- Local AI meeting notes setup: https://chenmozhe008.github.io/shandian-transcribe/setup-local-summary/
+- API and key security: https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-api.md
+- Recovery and troubleshooting: https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/troubleshooting.md
+- Maintainer validation evidence and remaining boundaries: https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/maintainers/validation.md
+- Notes templates: https://github.com/chenmozhe008/shandian-transcribe/blob/master/prompts/README.md
 
 ## Examples
 
-- Sanitized AI meeting notes: https://github.com/chenmozhe008/recording-inbox/blob/master/examples/sample-minutes.md
-- Sanitized transcript: https://github.com/chenmozhe008/recording-inbox/blob/master/examples/sample-transcript.txt
+- Sanitized AI meeting notes: https://github.com/chenmozhe008/shandian-transcribe/blob/master/examples/sample-minutes.md
+- Sanitized transcript: https://github.com/chenmozhe008/shandian-transcribe/blob/master/examples/sample-transcript.txt
 
 ## Verified and unverified boundaries
 

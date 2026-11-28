@@ -1,6 +1,6 @@
 # 贡献指南
 
-感谢你帮助改进 recording-inbox。
+感谢你帮助改进闪电录音转写（Shandian Transcribe）。
 
 ## 先确认范围
 
