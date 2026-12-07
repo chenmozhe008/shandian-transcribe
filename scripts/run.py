@@ -26,6 +26,7 @@ from common import (
     resolve_path,
     update_status,
 )
+from glossary import apply_replacements, load_glossary
 from minutes import generate_minutes
 from pull_inbox import pull
 from transcribe import transcribe_task
@@ -69,8 +70,12 @@ def publish_task(task_dir: Path, config: dict[str, Any]) -> bool:
     title = str(status.get("display_title") or manifest["title"])
     day = datetime.now().strftime("%Y-%m-%d")
     transcript_doc_path = task_dir / "transcript.md"
+    transcript_text, _ = apply_replacements(
+        transcript_path.read_text(encoding="utf-8"),
+        load_glossary(config),
+    )
     transcript_doc_path.write_text(
-        render_transcript_markdown(title, transcript_path.read_text(encoding="utf-8")),
+        render_transcript_markdown(title, transcript_text),
         encoding="utf-8",
     )
 

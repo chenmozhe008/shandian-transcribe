@@ -17,6 +17,7 @@
   "summary_api_key_env": "DEEPSEEK_API_KEY",
   "summary_template": "meeting",
   "summary_prompt_file": "",
+  "glossary_file": "",
 
   "minimum_transcription_duration_seconds": 2,
   "transcription_timeout_seconds": 14400,
