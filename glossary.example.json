@@ -1,0 +1,16 @@
+{
+  "_说明": "可选的轻量术语表模板。复制到 glossary.json 并在 config.json 设置 \"glossary_file\": \"glossary.json\" 即可生效。replacements 为确定性硬替换（原词 -> 准确词），preferred_terms 为喂给纪要模型的专名写法锚点。",
+  "replacements": {
+    "Deep Sake": "DeepSeek",
+    "Deep Sick": "DeepSeek",
+    "mid journey": "Midjourney"
+  },
+  "preferred_terms": [
+    "DeepSeek",
+    "FunASR",
+    "SenseVoice",
+    "AIGC",
+    "Midjourney",
+    "GitHub"
+  ]
+}

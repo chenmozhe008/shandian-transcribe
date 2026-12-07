@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from common import atomic_write_json, log, resolve_path, update_status
+from glossary import apply_replacements, glossary_prompt_block, load_glossary
 from local_summary import local_model, summarize_locally, summary_mode
 from metrics import mark_stage_started, record_stage_finished
 
@@ -70,7 +71,7 @@ PROMPT_TEMPLATE = """你是中文会议纪要助手，请严格对标飞书妙�
 5. 中文为主，夹杂英文术语时保留英文；标点用中文符号。
 
 原始文件名/标题：{title}
-
+{glossary_block}
 逐字稿：
 {transcript}
 """
@@ -120,11 +121,13 @@ def build_prompt(
     transcript: str,
     config: dict[str, Any] | None = None,
 ) -> str:
+    glossary = load_glossary(config)
     return PROMPT_TEMPLATE.format(
         title=str(manifest.get("title", "录音纪要")),
         transcript=transcript,
         speaker_policy=speaker_policy_text(transcript),
         template_instructions=template_instructions(config),
+        glossary_block=glossary_prompt_block(glossary),
     )
 
 
@@ -291,7 +294,8 @@ def call_llm(prompt: str, config: dict[str, Any]) -> str:
 
 def generate_minutes(task_dir: Path, config: dict[str, Any]) -> bool:
     manifest = json.loads((task_dir / "manifest.json").read_text(encoding="utf-8"))
-    transcript = (task_dir / "transcript.txt").read_text(encoding="utf-8")
+    raw_transcript = (task_dir / "transcript.txt").read_text(encoding="utf-8")
+    transcript, _ = apply_replacements(raw_transcript, load_glossary(config))
 
     mode = summary_mode(config)
     key_env = str(config.get("summary_api_key_env") or "DEEPSEEK_API_KEY")
