@@ -1,4 +1,5 @@
 -r asr-common.txt
 
-# Let pip select wheels compatible with the current macOS CPU and Python.
-torch
+# Validated clean-install target: Apple Silicon with 64-bit Python 3.11/3.12.
+torch==2.11.0; platform_machine == "arm64"
+torchaudio==2.11.0; platform_machine == "arm64"

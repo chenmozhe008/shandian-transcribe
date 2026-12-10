@@ -1,6 +1,6 @@
 # macOS 安装与首次运行
 
-适用于 macOS 13 及以上。推荐 Apple Silicon 和 Python 3.11 或 3.12。下文以 Homebrew 的 Python 3.12 为例，所有命令在「终端」执行。
+适用于 macOS 13 及以上。下文以 Apple Silicon（M 系列）和 Homebrew 的 Python 3.12 为新装基线，所有命令在「终端」执行。Intel Mac 上已有可用环境可继续使用，不必重装；本指南不把 Intel Mac 的全新安装作为已验收场景。
 
 ## 1. 安装依赖并获取源码
 
@@ -30,9 +30,9 @@ python3.12 -m venv asr-venv
 
 首次处理录音时需要联网下载转写、语音检测和分人模型。后续任务会复用本机缓存。Intel Mac 的处理速度取决于硬件及兼容的 PyTorch 版本。
 
-## 2. 准备飞书文件夹并授权
+## 2. 授权飞书账号
 
-在飞书云盘创建「录音收件箱」和「录音结果」，分别用于存放源文件和生成文档。打开文件夹，复制浏览器地址栏中的完整链接，供下一步使用。
+先用将来处理录音的飞书账号完成授权。首次配置可以让向导准备云盘文件夹，不用提前创建。
 
 ```bash
 lark-cli auth login --domain drive,docs --scope "im:message.send_as_user im:message"
@@ -47,7 +47,7 @@ lark-cli auth status --json
 ./asr-venv/bin/python scripts/setup.py
 ```
 
-1. 分别粘贴收件箱和结果文件夹的完整链接。仅需本地 Markdown 时，结果文件夹输入 `-`。
+1. 首次运行按回车，向导会在本人云盘「闪电录音转写」下准备收件箱、结果文件夹和使用说明。已有文件夹或仅需本地 Markdown 时走手动配置，粘贴收件箱链接，结果文件夹可输入 `-`。
 2. 出稿方式选择 **只转写**，新安装按回车即可，无需模型 API Key。
 3. 按需开启飞书完成通知。向导最后可直接运行环境自检。
 
@@ -69,13 +69,31 @@ lark-cli auth status --json
 确认能正常出稿后，在项目目录运行：
 
 ```bash
-mkdir -p logs ~/Library/LaunchAgents
-sed "s|/path/to/recording-inbox|$(pwd)|g" launchd/com.example.recording-inbox.plist \
-  > ~/Library/LaunchAgents/com.example.recording-inbox.plist
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.recording-inbox.plist
+./asr-venv/bin/python - <<'PYTHON'
+from pathlib import Path
+import plistlib
+
+root = Path.cwd()
+launch_agents = Path.home() / "Library" / "LaunchAgents"
+launch_agents.mkdir(parents=True, exist_ok=True)
+(root / "logs").mkdir(exist_ok=True)
+name = "com.example.recording-inbox.plist"
+with (root / "launchd" / name).open("rb") as source:
+    job = plistlib.load(source)
+job.update(
+    ProgramArguments=[str(root / "asr-venv/bin/python"), str(root / "scripts/run.py")],
+    WorkingDirectory=str(root),
+    StandardOutPath=str(root / "logs/run.out.log"),
+    StandardErrorPath=str(root / "logs/run.err.log"),
+)
+with (launch_agents / name).open("wb") as destination:
+    plistlib.dump(job, destination)
+PYTHON
+plutil -lint "$HOME/Library/LaunchAgents/com.example.recording-inbox.plist" &&
+  launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/com.example.recording-inbox.plist"
 ```
 
-后台任务每 3 分钟检查一次。查看运行记录，或在任务已存在时重载：
+后台任务属于当前登录的 macOS 用户。要自动处理，请让这台 Mac 保持联网、唤醒，并让安装时的 macOS 用户保持登录；可以锁屏，不必一直开着终端或飞书。后台每 3 分钟检查一次。查看运行记录，或在任务已存在时重载：
 
 ```bash
 launchctl print gui/$(id -u)/com.example.recording-inbox

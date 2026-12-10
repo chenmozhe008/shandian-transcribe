@@ -138,7 +138,7 @@ def main(argv: list[str] | None = None) -> int:
             all_ok &= check("config.json 是合法 JSON", False, f"JSON 语法错误：{exc}")
         inbox = str(config.get("feishu_inbox_folder_link") or config.get("feishu_inbox_folder_token") or "")
         all_ok &= check(
-            "已填 feishu_inbox_folder_link（录音收件箱链接）", bool(inbox) and inbox.isascii(),
+            "已填 feishu_inbox_folder_link（录音收件箱链接）", bool(configured_folder(config, "inbox")),
             "把飞书“录音收件箱”文件夹链接贴进 config.json（见 docs/setup-feishu-app.md）",
         )
 
@@ -245,10 +245,10 @@ def main(argv: list[str] | None = None) -> int:
     funasr_py = str(config.get("executables", {}).get("funasr_python", "")) or "python3"
     asr_versions = read_asr_versions(funasr_py)
     funasr_ok = bool(asr_versions.get("funasr"))
-    if funasr_ok and os.name == "nt":
+    if funasr_ok:
         funasr_ok = check_funasr_import(funasr_py)
         warn("FunASR 和音频依赖可以加载", funasr_ok,
-             "用 Windows 安装手册的依赖清单重新建环境；torch 与 torchaudio 请一起安装。")
+             "按对应系统的安装手册检查转写环境；torch 与 torchaudio 请使用配套版本。")
     whisper_bin = str(config.get("executables", {}).get("whisper_cpp", ""))
     whisper_ok = bool(
         (whisper_bin and Path(whisper_bin).expanduser().is_file())

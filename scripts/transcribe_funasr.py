@@ -43,7 +43,10 @@ def to_simplified(text: str) -> str:
 
 
 def _resolve_ffmpeg() -> str:
-    """PATH 优先；Windows 上可回落到 imageio-ffmpeg 自带二进制。"""
+    """Explicit configuration, PATH, then the bundled binary."""
+    configured = os.environ.get("RECORDING_INBOX_FFMPEG", "").strip()
+    if configured:
+        return configured
     found = shutil.which("ffmpeg")
     if found:
         return found
