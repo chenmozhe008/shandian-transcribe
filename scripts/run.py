@@ -63,6 +63,21 @@ def _portable_file_title(title: str) -> str:
     return re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", title).strip(" .")[:100].rstrip(" .") or "录音"
 
 
+def _output_path(output_dir: Path, task_dir: Path, day: str, title: str, label: str) -> Path:
+    basename = f"{day} {_portable_file_title(title)}"
+    path = output_dir / f"{basename} - {label}.md"
+    if not path.exists():
+        return path
+    task_name = _portable_file_title(task_dir.name)[:48]
+    counter = 1
+    while True:
+        suffix = task_name if counter == 1 else f"{task_name}-{counter}"
+        path = output_dir / f"{basename} ({suffix}) - {label}.md"
+        if not path.exists():
+            return path
+        counter += 1
+
+
 def publish_transcript(
     task_dir: Path, config: dict[str, Any], title: str, day: str, folder_token: str,
 ) -> tuple[Path, dict[str, Any]]:
@@ -70,8 +85,8 @@ def publish_transcript(
     status = read_status(task_dir)
     cached_path = status.get("local_transcript_output")
     output_dir = resolve_path(config.get("output_dir", "output/minutes"))
-    local_path = Path(cached_path) if cached_path else (
-        output_dir / f"{day} {_portable_file_title(title)} - 文字稿.md"
+    local_path = Path(cached_path) if cached_path else _output_path(
+        output_dir, task_dir, day, title, "文字稿",
     )
     doc_path = task_dir / "transcript.md"
     if not local_path.is_file() or not doc_path.is_file():
@@ -121,13 +136,17 @@ def publish_task(task_dir: Path, config: dict[str, Any]) -> bool:
     title = str(status.get("display_title") or manifest["title"])
     day = datetime.now().strftime("%Y-%m-%d")
     output_dir = resolve_path(config.get("output_dir", "output/minutes"))
-    local_path = output_dir / f"{day} {_portable_file_title(title)} - 智能纪要.md"
+    saved_minutes = status.get("local_minutes_output")
+    local_path = Path(saved_minutes) if saved_minutes else _output_path(output_dir, task_dir, day, title, "智能纪要")
     folder_token = configured_folder(config, "output")
     doc_result: dict[str, Any] = {"data": status.get("feishu_import", {})}
     try:
         if publish_minutes:
-            output_dir.mkdir(parents=True, exist_ok=True)
+            local_path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(minutes_path, local_path)
+            if not saved_minutes:
+                update_status(task_dir, status.get("status", "minutes_ready"), status.get("message", ""),
+                              local_minutes_output=str(local_path))
         local_transcript_path, transcript_result = publish_transcript(task_dir, config, title, day, folder_token)
         primary_path = local_path if publish_minutes else local_transcript_path
         transcript_url = document_url_from_result(config, transcript_result)

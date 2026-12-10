@@ -27,9 +27,9 @@ Windows 依赖同时安装配套版本的 `torch` 和 `torchaudio`，不要单�
 
 `imageio-ffmpeg` 自带 ffmpeg，不含 ffprobe。如需时长和转写速度统计，推荐另装完整的 [FFmpeg Windows 构建](https://ffmpeg.org/download.html#build-windows)，然后把 `ffmpeg.exe`、`ffprobe.exe` 的绝对路径分别填入 `config.json` 的 `executables.ffmpeg`、`executables.ffprobe`。首次转写时需要联网下载模型，后续会复用缓存。依赖下载或安装失败时，可先确认终端使用的是 64 位 Python 3.11 或 3.12，再按 [故障排查](troubleshooting.md) 处理。
 
-## 2. 准备飞书文件夹并授权
+## 2. 授权飞书账号
 
-在飞书云盘创建「录音收件箱」和「录音结果」，分别用于存放源文件和生成文档。打开文件夹并复制完整链接，供下一步使用。
+先用将来处理录音的飞书账号完成授权。首次配置可以让向导准备云盘文件夹，不用提前创建。
 
 ```powershell
 lark-cli auth login --domain drive,docs --scope "im:message.send_as_user im:message"
@@ -44,7 +44,7 @@ lark-cli auth status --json
 .\asr-venv\Scripts\python.exe scripts\setup.py
 ```
 
-1. 粘贴收件箱和结果文件夹的完整链接。仅需本地 Markdown 时，结果文件夹输入 `-`。
+1. 首次运行按回车，向导会在本人云盘「闪电录音转写」下准备收件箱、结果文件夹和使用说明。已有文件夹或仅需本地 Markdown 时走手动配置，粘贴收件箱链接，结果文件夹可输入 `-`。
 2. 出稿方式选择 **只转写**，新安装按回车即可，无需模型 API Key。
 3. 如果启用了 API 纪要且终端粘贴密钥无效，可以在本机用记事本编辑项目目录中的 `.env`，填入 `DEEPSEEK_API_KEY=你的密钥`。不要把密钥发到聊天或提交到仓库。
 4. 按需开启飞书完成通知。向导最后可直接运行环境自检。

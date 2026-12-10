@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""交互式配置向导：只写本机 config.json 和 .env，不上传任何密钥。"""
+"""交互式配置向导：配置本机；经确认可在本人飞书云盘创建目录，不上传密钥。"""
 
 from __future__ import annotations
 
 import getpass
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -14,10 +15,12 @@ from typing import Any
 from common import (
     atomic_write_json,
     current_user_open_id,
+    configured_folder,
     folder_token_from,
     load_dotenv,
 )
 from local_summary import local_model, summary_mode
+from provision_feishu import GUIDE_NAME, ROOT_NAME, ProvisionError, provision
 
 ROOT = Path(__file__).resolve().parents[1]
 MODES = {"1": "transcript", "2": "ollama", "3": "api"}
@@ -66,6 +69,22 @@ def merged_config(existing: dict[str, Any]) -> dict[str, Any]:
         })
     executables = {**executable_defaults, **existing.get("executables", {})}
     return {**template, **existing, "executables": executables}
+
+
+def persist_executable_paths(config: dict[str, Any]) -> None:
+    """后台任务的 PATH 可能不同；记录向导当前找到的 CLI 和 Node.js。"""
+    executables = config.setdefault("executables", {})
+    defaults = {
+        "lark_cli": "lark-cli.cmd" if os.name == "nt" else "lark-cli",
+        "node": "node.exe" if os.name == "nt" else "node",
+    }
+    for key, fallback in defaults.items():
+        configured = str(executables.get(key) or "").strip()
+        if "/" in configured or "\\" in configured:
+            continue
+        detected = shutil.which(configured or fallback)
+        if detected:
+            executables[key] = os.path.abspath(detected)
 
 
 def write_env_key(key: str, env_name: str = "DEEPSEEK_API_KEY") -> None:
@@ -120,15 +139,24 @@ def configure_summary(config: dict[str, Any], current_mode: str) -> None:
         write_env_key(key, key_env)
 
 
-def main() -> int:
-    print("\n闪电录音转写 · 配置向导")
-    print("密钥只写入本机 .env，不会显示或提交到 GitHub。\n")
+def configure_feishu(config: dict[str, Any], existing: dict[str, Any]) -> None:
+    if not any(configured_folder(existing, kind) for kind in ("inbox", "output")):
+        print(f"可在本人飞书云盘准备「{ROOT_NAME}」：录音收件箱、录音结果和使用说明。")
+        if _ask_yes_no("使用已授权的账号自动准备这三个项目"):
+            try:
+                inbox, output = provision(config, ROOT / GUIDE_NAME)
+            except ProvisionError as exc:
+                print(f"自动准备未完成：{exc}")
+                print("已创建的项目不删除，也不覆盖同名内容。核对后可重新运行向导，或继续手动填链接。")
+                if not _ask_yes_no("现在改用手动配置", False):
+                    raise SystemExit(1) from None
+            else:
+                config["feishu_inbox_folder_link"] = inbox
+                config["feishu_output_folder_link"] = output
+                print(f"飞书已确认「{ROOT_NAME}」下有收件箱、结果文件夹和使用说明。")
+                return
 
-    config_path = ROOT / "config.json"
-    existing = _read_json(config_path)
-    config = merged_config(existing)
-
-    inbox_default = _usable(config.get("feishu_inbox_folder_link"))
+    inbox_default = _usable(config.get("feishu_inbox_folder_link")) or configured_folder(existing, "inbox")
     while True:
         inbox = _ask("飞书“录音收件箱”文件夹链接", inbox_default, required=True)
         if folder_token_from(inbox):
@@ -136,7 +164,7 @@ def main() -> int:
         print("链接无效，请粘贴浏览器地址栏中含 /drive/folder/ 的整条链接。")
     config["feishu_inbox_folder_link"] = inbox
 
-    output_default = _usable(config.get("feishu_output_folder_link"))
+    output_default = _usable(config.get("feishu_output_folder_link")) or configured_folder(existing, "output")
     while True:
         output = _ask("飞书“录音结果”文件夹链接（输入 - 只保存到电脑）", output_default)
         if not output or output == "-" or folder_token_from(output):
@@ -145,6 +173,18 @@ def main() -> int:
     config["feishu_output_folder_link"] = "" if output == "-" else output
     if output == "-":
         config.pop("feishu_output_folder_token", None)
+
+
+def main() -> int:
+    print("\n闪电录音转写 · 配置向导")
+    print("密钥只写入本机 .env，不会显示或提交到 GitHub。\n")
+
+    config_path = ROOT / "config.json"
+    existing = _read_json(config_path)
+    config = merged_config(existing)
+    persist_executable_paths(config)
+
+    configure_feishu(config, existing)
 
     configure_summary(config, summary_mode(existing) if existing else "transcript")
 

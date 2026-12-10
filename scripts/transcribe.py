@@ -59,7 +59,11 @@ def run_funasr(task_dir: Path, audio_path: Path, config: dict[str, Any]) -> str:
     model = str(settings.get("funasr_campplus_onnx_model") or "").strip()
     if model:
         command.extend(["--campplus-onnx-model", str(resolve_path(model))])
-    run_command(command, timeout=int(config.get("transcription_timeout_seconds", 14400)))
+    configured_ffmpeg = str(config.get("executables", {}).get("ffmpeg", "")).strip()
+    kwargs: dict[str, Any] = {}
+    if configured_ffmpeg:
+        kwargs["extra_env"] = {"RECORDING_INBOX_FFMPEG": str(resolve_path(configured_ffmpeg))}
+    run_command(command, timeout=int(config.get("transcription_timeout_seconds", 14400)), **kwargs)
     return "funasr-sensevoice"
 
 

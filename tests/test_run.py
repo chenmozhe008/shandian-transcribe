@@ -38,6 +38,24 @@ class RunTests(unittest.TestCase):
             self.assertIn("文字稿", common.read_status(task)["local_output"])
             self.assertTrue(common.read_status(task)["summary_skipped"])
 
+    def test_same_title_recordings_keep_separate_local_documents(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            config = {"output_dir": str(base / "output"), "feishu_notify_mode": "off"}
+            paths = []
+            for index in (1, 2):
+                task = base / f"task-{index}"
+                task.mkdir()
+                common.atomic_write_json(task / "manifest.json", {"title": "同名周会"})
+                (task / "transcript.txt").write_text(f"测试原话 {index}。", encoding="utf-8")
+                (task / "minutes.md").write_text(f"纪要 {index}。", encoding="utf-8")
+                self.assertTrue(run.publish_task(task, config))
+                status = common.read_status(task)
+                paths.append((status["local_output"], status["local_transcript_output"]))
+            self.assertEqual(len(set(sum((list(pair) for pair in paths), []))), 4)
+            self.assertIn("原话 1", Path(paths[0][1]).read_text(encoding="utf-8"))
+            self.assertIn("纪要 1", Path(paths[0][0]).read_text(encoding="utf-8"))
+
     def test_funasr_starts_one_worker_with_optional_acceleration(self) -> None:
         task = Path("task")
         model = "models/campplus.onnx"

@@ -45,3 +45,24 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           .\asr-venv\Scripts\python.exe -c "from funasr import AutoModel; import torch, torchaudio; assert torch.ones(1).item() == 1; print(torch.__version__, torchaudio.__version__)"
           .\asr-venv\Scripts\python.exe -m unittest discover -s tests -v
+
+
+  macos-install:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install documented Apple Silicon environment
+        run: |
+          test "$(uname -m)" = arm64
+          python -m venv asr-venv
+          ./asr-venv/bin/python -m pip install --upgrade pip
+          ./asr-venv/bin/python -m pip install -r requirements/asr-macos.txt
+          ./asr-venv/bin/python -m pip check
+      - name: Load the ASR binaries and run tests
+        run: |
+          ./asr-venv/bin/python -c "from funasr import AutoModel; import torch, torchaudio; assert torch.ones(1).item() == 1; print(torch.__version__, torchaudio.__version__)"
+          ./asr-venv/bin/python -m unittest discover -s tests -v

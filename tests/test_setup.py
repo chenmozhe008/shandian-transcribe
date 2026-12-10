@@ -56,6 +56,51 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(merged["executables"]["lark_cli"], "C:/tools/lark-cli.cmd")
         self.assertEqual(merged["executables"]["ffmpeg"], "" if os.name == "nt" else "ffmpeg")
 
+    def test_new_setup_saves_provisioned_folders(self) -> None:
+        config = {}
+        with patch.object(setup_wizard, "_ask_yes_no", return_value=True), \
+             patch.object(setup_wizard, "provision", return_value=("inbox-id", "output-id")):
+            setup_wizard.configure_feishu(config, {})
+        self.assertEqual(config["feishu_inbox_folder_link"], "inbox-id")
+        self.assertEqual(config["feishu_output_folder_link"], "output-id")
+
+    def test_legacy_existing_setup_skips_all_writes_to_feishu(self) -> None:
+        existing = {"feishu_inbox_folder_token": "legacy-id", "feishu_output_folder_token": "legacy-output"}
+        config = dict(existing)
+        with patch.object(setup_wizard, "_ask", side_effect=lambda label, default, **kwargs: default), \
+             patch.object(setup_wizard, "provision") as provision:
+            setup_wizard.configure_feishu(config, existing)
+        provision.assert_not_called()
+        self.assertEqual(config["feishu_inbox_folder_link"], "legacy-id")
+        self.assertEqual(config["feishu_output_folder_link"], "legacy-output")
+
+    def test_failed_provision_falls_back_to_manual_and_allows_local_output(self) -> None:
+        config = {}
+        with patch.object(setup_wizard, "_ask_yes_no", side_effect=[True, True]), \
+             patch.object(setup_wizard, "provision", side_effect=setup_wizard.ProvisionError("拒绝")), \
+             patch.object(setup_wizard, "_ask", side_effect=["manual-inbox", "-"]):
+            setup_wizard.configure_feishu(config, {})
+        self.assertEqual(config["feishu_inbox_folder_link"], "manual-inbox")
+        self.assertEqual(config["feishu_output_folder_link"], "")
+
+    def test_persists_absolute_cli_and_node_for_background_tasks(self) -> None:
+        home = Path(tempfile.gettempdir())
+        config = {"executables": {"lark_cli": "lark-cli"}}
+        with patch.object(setup_wizard.shutil, "which", side_effect=[
+            str(home / "npm" / "lark-cli"), str(home / "node" / "node"),
+        ]):
+            setup_wizard.persist_executable_paths(config)
+        self.assertEqual(config["executables"]["lark_cli"], str(home / "npm" / "lark-cli"))
+        self.assertEqual(config["executables"]["node"], str(home / "node" / "node"))
+
+    def test_preserves_existing_executable_paths(self) -> None:
+        executables = {"lark_cli": "C:/tools/lark-cli.cmd", "node": "C:/tools/node.exe"}
+        with patch.object(setup_wizard.shutil, "which") as which:
+            setup_wizard.persist_executable_paths({"executables": executables})
+        which.assert_not_called()
+        self.assertEqual(executables["lark_cli"], "C:/tools/lark-cli.cmd")
+        self.assertEqual(executables["node"], "C:/tools/node.exe")
+
     def test_api_key_is_written_without_echo_or_duplicate(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

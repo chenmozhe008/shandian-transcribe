@@ -13,6 +13,7 @@ import os
 import re
 import subprocess
 import sys
+import urllib.parse
 import urllib.request
 from datetime import datetime
 from pathlib import Path
@@ -63,10 +64,19 @@ def folder_token_from(value: str) -> str:
     value = value.strip()
     if not value.isascii():
         return ""
-    match = re.search(r"/folder/([^/?#]+)", value)
-    if match:
-        return match.group(1)
-    return value
+    if re.fullmatch(r"[A-Za-z0-9_-]+", value):
+        return value
+    try:
+        parsed = urllib.parse.urlsplit(value)
+        host = (parsed.hostname or "").lower()
+    except ValueError:
+        return ""
+    if parsed.scheme != "https" or not any(
+        host == domain or host.endswith("." + domain) for domain in ("feishu.cn", "larksuite.com")
+    ):
+        return ""
+    match = re.fullmatch(r"/drive/folder/([A-Za-z0-9_-]+)/?", parsed.path)
+    return match.group(1) if match else ""
 
 
 def configured_folder(config: dict[str, Any], name: str) -> str:
@@ -121,6 +131,7 @@ def run_command(
     cwd: Path | None = None,
     timeout: int = 600,
     extra_env: dict[str, str] | None = None,
+    stdin_text: str | None = None,
 ) -> subprocess.CompletedProcess[str]:
     env = {**os.environ, **(extra_env or {})}
     kwargs: dict[str, Any] = {
@@ -132,6 +143,8 @@ def run_command(
         "errors": "replace",
         "timeout": timeout,
     }
+    if stdin_text is not None:
+        kwargs["input"] = stdin_text
     if os.name == "nt":
         kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     result = subprocess.run(
@@ -187,9 +200,20 @@ def log(message: str) -> None:
 
 # ---------- lark-cli 封装 ----------
 
+def lark_process_env(config: dict[str, Any]) -> dict[str, str]:
+    """An npm-installed shim needs node even in the scheduler's reduced PATH."""
+    node = str(config.get("executables", {}).get("node", "")).strip()
+    if not node:
+        return {}
+    node_path = Path(node).expanduser()
+    if not node_path.is_absolute():
+        return {}
+    return {"PATH": str(node_path.parent) + os.pathsep + os.environ.get("PATH", "")}
+
+
 def lark_json(config: dict[str, Any], args: list[str], *, cwd: Path | None = None, timeout: int = 600) -> dict[str, Any]:
     lark = find_executable(config, "lark_cli", "lark-cli")
-    result = run_command([lark, *args], cwd=cwd, timeout=timeout)
+    result = run_command([lark, *args], cwd=cwd, timeout=timeout, extra_env=lark_process_env(config))
     # lark-cli 部分命令会在 JSON 前打一行进度文案，跳过它从第一个 { 开始解析
     stdout = result.stdout
     start = stdout.find("{")
@@ -236,7 +260,7 @@ def drive_download(config: dict[str, Any], file_token: str, dest: Path) -> Path:
         "--file-token", file_token,
         "--output", f"./{dest.name}",
         "--overwrite",
-    ], cwd=dest.parent, timeout=600)
+    ], cwd=dest.parent, timeout=600, extra_env=lark_process_env(config))
     if not dest.is_file() or dest.stat().st_size == 0:
         raise RuntimeError(f"云盘文件下载失败或为空：{file_token} -> {dest}")
     return dest
@@ -317,7 +341,7 @@ def _notification_markdown(
     error: str = "",
 ) -> str:
     if error and (transcript_url or local_path):
-        transcript = f"[打开文字稿]({transcript_url})" if transcript_url else f"本机文字稿：`{local_path}`"
+        transcript = f"[打开完整文字稿]({transcript_url})" if transcript_url else f"本机文字稿：`{local_path}`"
         return f"**文字稿已保存，后续步骤未完成：{title}**\n\n{transcript}\n\n{error[:300]}"
     if error:
         return (
@@ -325,14 +349,53 @@ def _notification_markdown(
             f"{error[:300]}\n\n"
             "可查看状态和日志后重试；如急用，可先使用飞书妙记。"
         )
-    lines = [f"**录音处理已完成：{title}**"]
+    lines = [f"**{'录音转写和纪要已完成' if doc_url else '录音转写已完成'}：{title}**"]
     if doc_url:
         lines += ["", f"[打开智能纪要]({doc_url})"]
     if transcript_url:
-        lines += ["", f"[打开文字稿]({transcript_url})"]
+        lines += ["", f"[打开完整文字稿]({transcript_url})"]
     elif local_path:
         lines += ["", f"本地文件：`{local_path}`"]
     return "\n".join(lines)
+
+
+def _notification_card(*, title: str, local_path: str = "", doc_url: str = "",
+                       transcript_url: str = "", error: str = "") -> dict[str, Any]:
+    if error:
+        status = "文字稿已保存，后续步骤未完成" if transcript_url or local_path else "录音处理未完成"
+    elif doc_url:
+        status = "录音转写和纪要已完成"
+    else:
+        status = "录音转写已完成"
+    elements: list[dict[str, Any]] = [{"tag": "div", "text": {"tag": "plain_text", "content": title[:160]}}]
+    if error:
+        elements.append({"tag": "div", "text": {"tag": "plain_text", "content": error[:300]}})
+    if local_path and not transcript_url:
+        elements.append({"tag": "div", "text": {"tag": "plain_text", "content": f"本机文件：{local_path}"}})
+    buttons = []
+    for label, url, primary in (
+        ("打开智能纪要", doc_url if not error else "", True),
+        ("打开完整文字稿", transcript_url, not doc_url or bool(error)),
+    ):
+        if url and url.startswith("https://"):
+            buttons.append({"tag": "button", "text": {"tag": "plain_text", "content": label},
+                            "url": url, "type": "primary" if primary else "default"})
+    if buttons:
+        elements.extend([{"tag": "hr"}, {"tag": "action", "actions": buttons}])
+    return {"config": {"wide_screen_mode": True},
+            "header": {"template": ("orange" if transcript_url or local_path else "red") if error else "green",
+                       "title": {"tag": "plain_text", "content": status}},
+            "elements": elements}
+
+
+def _interactive_explicitly_rejected(exc: RuntimeError) -> bool:
+    # Only downgrade after an explicit rejection. Timeouts or missing receipts
+    # can mean the card was already delivered; sending a second notice is unsafe.
+    details = str(exc).partition("\n")[2].lower()
+    return (
+        any(word in details for word in ("interactive", "card", "卡片"))
+        and any(word in details for word in ("not support", "unsupported", "not allowed", "不支持", "不允许"))
+    )
 
 
 def _notification_key(title: str, local_path: str, doc_url: str, transcript_url: str, error: str) -> str:
@@ -350,22 +413,27 @@ def _send_direct_notification(
     error: str = "",
 ) -> bool:
     user_id = current_user_open_id(config)
-    if not user_id:
+    if not re.fullmatch(r"ou_[A-Za-z0-9_]+", user_id):
         raise RuntimeError(
             "无法识别飞书接收人；请重新运行 lark-cli auth login，"
             "或在 config.json 填 feishu_notify_user_id"
         )
     lark = find_executable(config, "lark_cli", "lark-cli")
-    markdown = _notification_markdown(
-        title=title, local_path=local_path, doc_url=doc_url,
-        transcript_url=transcript_url, error=error,
-    )
-    run_command([
-        lark, "im", "+messages-send", "--as", "user",
-        "--user-id", user_id,
-        "--markdown", markdown,
-        "--idempotency-key", _notification_key(title, local_path, doc_url, transcript_url, error),
-    ], timeout=60)
+    key = _notification_key(title, local_path, doc_url, transcript_url, error)
+    base = [lark, "im", "+messages-send", "--as", "user", "--user-id", user_id]
+    card = _notification_card(title=title, local_path=local_path, doc_url=doc_url,
+                              transcript_url=transcript_url, error=error)
+    env = lark_process_env(config)
+    try:
+        run_command([*base, "--msg-type", "interactive", "--content", "-", "--idempotency-key", key],
+                    timeout=60, stdin_text=json.dumps(card, ensure_ascii=False), extra_env=env)
+    except RuntimeError as exc:
+        if not _interactive_explicitly_rejected(exc):
+            raise RuntimeError("飞书未确认通知送达；保留下次重试，不重复发送文本。") from exc
+        markdown = _notification_markdown(title=title, local_path=local_path, doc_url=doc_url,
+                                          transcript_url=transcript_url, error=error)
+        run_command([*base, "--markdown", "-", "--idempotency-key", key], timeout=60,
+                    stdin_text=markdown, extra_env=env)
     return True
 
 
@@ -388,47 +456,10 @@ def _send_webhook_notification(
     if not hook:
         return False
     try:
-        if error:
-            header = {"template": "red",
-                      "title": {"tag": "plain_text", "content": "⚠️ 录音处理失败"}}
-            transcript_url = document_url_from_result(config, transcript_doc_result)
-            lines = [_notification_markdown(title=title, local_path=local_path,
-                                            transcript_url=transcript_url, error=error)]
-            actions: list[dict[str, Any]] = []
-        else:
-            header = {"template": "green",
-                      "title": {"tag": "plain_text", "content": "🎙️ 录音处理已完成"}}
-            lines = [f"**{title}**"]
-            if local_path:
-                lines += ["", f"本地已保存：{local_path}"]
-            doc_url = document_url_from_result(config, doc_result)
-            transcript_url = document_url_from_result(config, transcript_doc_result)
-            actions = []
-            if doc_url or transcript_url:
-                buttons = []
-                if doc_url:
-                    buttons.append({
-                        "tag": "button",
-                        "text": {"tag": "plain_text", "content": "打开智能纪要"},
-                        "url": doc_url,
-                        "type": "primary",
-                    })
-                if transcript_url:
-                    buttons.append({
-                        "tag": "button",
-                        "text": {"tag": "plain_text", "content": "打开文字稿"},
-                        "url": transcript_url,
-                        "type": "default",
-                    })
-                actions = [{
-                    "tag": "action",
-                    "actions": buttons,
-                }]
-        elements: list[dict[str, Any]] = [
-            {"tag": "div", "text": {"tag": "lark_md", "content": "\n".join(lines)}},
-        ]
-        elements += actions
-        card = {"config": {"wide_screen_mode": True}, "header": header, "elements": elements}
+        card = _notification_card(
+            title=title, local_path=local_path, doc_url=document_url_from_result(config, doc_result),
+            transcript_url=document_url_from_result(config, transcript_doc_result), error=error,
+        )
         body = json.dumps({"msg_type": "interactive", "card": card}).encode("utf-8")
         request = urllib.request.Request(
             hook, data=body, headers={"Content-Type": "application/json"},
@@ -449,7 +480,7 @@ def notify_feishu(
     transcript_doc_result: dict[str, Any] | None = None,
     error: str = "",
 ) -> bool:
-    """默认直达当前飞书账号；旧 Webhook 仅保留兼容和回退。"""
+    """默认直达当前飞书账号；旧 Webhook 仅在配置为该模式时发送。"""
     mode = str(config.get("feishu_notify_mode", "")).strip().lower()
     if not mode:
         mode = "webhook" if _valid_webhook(config) else "direct"
@@ -472,15 +503,6 @@ def notify_feishu(
             )
         except Exception as exc:
             log(f"飞书直达通知失败（不影响纪要产出）：{exc}")
-            if _valid_webhook(config):
-                return _send_webhook_notification(
-                    config,
-                    title=title,
-                    local_path=local_path,
-                    doc_result=doc_result,
-                    transcript_doc_result=transcript_doc_result,
-                    error=error,
-                )
             return False
 
     if mode == "webhook":
