@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -28,7 +28,7 @@ class RunTests(unittest.TestCase):
             config = {"summary_enabled": False, "output_dir": str(base / "output")}
             with patch.object(minutes, "call_llm") as cloud, \
                  patch.object(run, "configured_folder", return_value="folder"), \
-                 patch.object(run, "import_markdown_as_docx", return_value={"data": {}}) as importer, \
+                 patch.object(run, "import_markdown_as_docx", return_value={"data": {"url": "https://example.feishu.cn/docx/transcript"}}) as importer, \
                  patch.object(run, "notify_feishu", return_value=True):
                 self.assertTrue(minutes.generate_minutes(task, config))
                 self.assertTrue(run.publish_task(task, config))
@@ -71,6 +71,66 @@ class RunTests(unittest.TestCase):
             lock.write_text(json.dumps({"pid": os.getpid()}), encoding="utf-8")
             self.assertFalse(run.acquire_run_lock(lock, fallback_max_age=1))
             self.assertTrue(lock.exists())
+
+    def test_windows_checks_process_signal_and_keeps_denied_lock(self) -> None:
+        # A process handle remains valid after the process has already exited.
+        kernel = Mock()
+        kernel.OpenProcess.return_value = 0x123456789
+        kernel.WaitForSingleObject.return_value = 0
+        self.assertFalse(run._windows_pid_is_running(100, kernel, lambda: 0))
+        kernel.WaitForSingleObject.assert_called_once_with(0x123456789, 0)
+        kernel.CloseHandle.assert_called_once_with(0x123456789)
+        for result in (258, 0xFFFFFFFF):
+            kernel.WaitForSingleObject.return_value = result
+            self.assertTrue(run._windows_pid_is_running(100, kernel, lambda: 0))
+        kernel.OpenProcess.return_value = None
+        self.assertTrue(run._windows_pid_is_running(100, kernel, lambda: 5))
+        self.assertFalse(run._windows_pid_is_running(100, kernel, lambda: 87))
+
+    @unittest.skipUnless(os.name == "nt", "requires the Windows process API")
+    def test_windows_signaled_process_with_open_handle_is_not_running(self) -> None:
+        import subprocess
+        process = subprocess.Popen([sys.executable, "-c", "raise SystemExit(0)"])
+        process.wait(timeout=15)  # Popen retains the original process handle.
+        self.assertFalse(run._pid_is_running(process.pid))
+
+    def test_truncated_minutes_do_not_hide_transcript_or_duplicate_it_on_recovery(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            task = base / "data" / "tasks" / "demo"
+            task.mkdir(parents=True)
+            (task / "transcript.txt").write_text("[00:00:01] 原话。", encoding="utf-8")
+            common.atomic_write_json(task / "manifest.json", {"title": "项目：短会/录音"})
+            common.update_status(task, "transcript_ready", "转写完成。")
+            config = {"work_dir": str(base / "data"), "output_dir": str(base / "out"),
+                      "summary_enabled": True}
+            with patch.object(run, "pull", return_value=0), \
+                 patch.object(run, "configured_folder", return_value="folder"), \
+                 patch.object(run, "import_markdown_as_docx", side_effect=[
+                     {"data": {"url": "https://example.feishu.cn/docx/transcript"}},
+                     {"data": {"url": "https://example.feishu.cn/docx/minutes"}},
+                 ]) as importer, \
+                 patch.object(run, "notify_feishu", return_value=True), \
+                 patch.dict(os.environ, {"DEEPSEEK_API_KEY": "test-key"}), \
+                 patch.object(minutes, "call_llm", side_effect=minutes.SummaryTruncatedError("截断")):
+                run.run_once(config)
+                run.run_once(config)
+                partial = common.read_status(task)
+                self.assertEqual(partial["status"], "minutes_failed")
+                self.assertFalse(partial["retryable"])
+                path = Path(partial["local_transcript_output"])
+                self.assertIn("原话。", path.read_text(encoding="utf-8"))
+                self.assertNotIn(":", path.name)
+                self.assertNotIn("/", path.name)
+                self.assertEqual(importer.call_count, 1)
+                self.assertEqual(len(list((base / "out").glob("*.md"))), 1)
+                (task / "minutes.md").write_text("# 恢复后的纪要", encoding="utf-8")
+                common.update_status(task, "minutes_ready", "智能纪要已生成。", retryable=True,
+                                     display_title="模型生成的新标题")
+                run.run_once(config)
+                self.assertEqual(importer.call_count, 2)
+            self.assertEqual(common.read_status(task)["status"], "published")
+            self.assertEqual(len(list((base / "out").glob("*.md"))), 2)
 
     def test_published_task_retries_only_notification(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

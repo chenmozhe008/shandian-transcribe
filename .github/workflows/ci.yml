@@ -21,3 +21,27 @@ jobs:
         run: python -c "import glob, py_compile; [py_compile.compile(path, doraise=True) for path in [*glob.glob('scripts/*.py'), 'run_launcher.py']]"
       - name: Run unit and simulated end-to-end tests
         run: python -m unittest discover -s tests -v
+
+  windows-install:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install documented CPU environment
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -m venv asr-venv
+          .\asr-venv\Scripts\python.exe -m pip install --upgrade pip
+          .\asr-venv\Scripts\python.exe -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.11.0+cpu" "torchaudio==2.11.0+cpu"
+          .\asr-venv\Scripts\python.exe -m pip install -r requirements\asr-windows.txt
+          .\asr-venv\Scripts\python.exe -m pip check
+      - name: Load the actual ASR binaries and test Windows recovery
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          .\asr-venv\Scripts\python.exe -c "from funasr import AutoModel; import torch, torchaudio; assert torch.ones(1).item() == 1; print(torch.__version__, torchaudio.__version__)"
+          .\asr-venv\Scripts\python.exe -m unittest discover -s tests -v

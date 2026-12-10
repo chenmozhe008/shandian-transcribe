@@ -114,6 +114,9 @@ def configure_summary(config: dict[str, Any], current_mode: str) -> None:
     load_dotenv()
     if not os.environ.get(key_env):
         key = getpass.getpass(f"模型 API Key（写入 {key_env}，可留空）：").strip()
+        if any(not char.isprintable() for char in key):
+            print("没有保存密钥：输入含控制字符。在 Windows 可用本机编辑器填写 .env。")
+            return
         write_env_key(key, key_env)
 
 

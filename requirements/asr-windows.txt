@@ -1,5 +1,6 @@
 -r asr-common.txt
 
-# Let pip select wheels compatible with the current Windows CPU and Python.
-torch
+# FunASR 1.3.10 imports torchaudio at startup. Keep the binary wheels matched.
+torch==2.11.0
+torchaudio==2.11.0
 imageio-ffmpeg

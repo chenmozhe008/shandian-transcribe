@@ -1,6 +1,6 @@
 # Windows 10/11 安装与首次运行
 
-适用于 64 位 Windows 10/11。先安装 [Python](https://www.python.org/downloads/windows/) 3.11 或 3.12，以及带 npm 的 [Node.js](https://nodejs.org/en/download)。在 PowerShell 运行 `python --version` 和 `npm --version`，确认终端能找到它们。
+适用于 64 位 Windows 10/11。先安装 [Python](https://www.python.org/downloads/windows/) 3.11 或 3.12，以及带 npm 的 [Node.js](https://nodejs.org/en/download)。在 PowerShell 运行 `python --version` 和 `npm --version`，确认终端能找到它们。先别用 Python 3.13：部分转写依赖在 Windows 上缺少该版本的预编译包。
 
 ## 1. 获取源码并安装依赖
 
@@ -19,10 +19,13 @@ cd shandian-transcribe
 npm install -g @larksuite/cli
 python -m venv asr-venv
 .\asr-venv\Scripts\python.exe -m pip install --upgrade pip setuptools wheel
+.\asr-venv\Scripts\python.exe -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.11.0+cpu" "torchaudio==2.11.0+cpu"
 .\asr-venv\Scripts\python.exe -m pip install -r requirements\asr-windows.txt
 ```
 
-Windows 依赖包含 `imageio-ffmpeg`。首次转写时需要联网下载模型，后续会复用缓存。依赖下载或安装失败时，可先确认终端使用的是 64 位 Python 3.11 或 3.12，再按 [故障排查](troubleshooting.md) 处理。
+Windows 依赖同时安装配套版本的 `torch` 和 `torchaudio`，不要单独升级其中一个。新用户先用默认环境验证首条录音。已有可用环境不必重装。
+
+`imageio-ffmpeg` 自带 ffmpeg，不含 ffprobe。如需时长和转写速度统计，推荐另装完整的 [FFmpeg Windows 构建](https://ffmpeg.org/download.html#build-windows)，然后把 `ffmpeg.exe`、`ffprobe.exe` 的绝对路径分别填入 `config.json` 的 `executables.ffmpeg`、`executables.ffprobe`。首次转写时需要联网下载模型，后续会复用缓存。依赖下载或安装失败时，可先确认终端使用的是 64 位 Python 3.11 或 3.12，再按 [故障排查](troubleshooting.md) 处理。
 
 ## 2. 准备飞书文件夹并授权
 
@@ -43,7 +46,8 @@ lark-cli auth status --json
 
 1. 粘贴收件箱和结果文件夹的完整链接。仅需本地 Markdown 时，结果文件夹输入 `-`。
 2. 出稿方式选择 **只转写**，新安装按回车即可，无需模型 API Key。
-3. 按需开启飞书完成通知。向导最后可直接运行环境自检。
+3. 如果启用了 API 纪要且终端粘贴密钥无效，可以在本机用记事本编辑项目目录中的 `.env`，填入 `DEEPSEEK_API_KEY=你的密钥`。不要把密钥发到聊天或提交到仓库。
+4. 按需开启飞书完成通知。向导最后可直接运行环境自检。
 
 ## 4. 检查安装是否成功
 
@@ -81,3 +85,19 @@ Get-Content logs\run.err.log -Tail 50
 ## 移除后台任务
 
 双击 `windows\remove_scheduled_task.bat`，移除任务计划。录音、文字稿和纪要文件可继续在原位置查看。
+
+
+## 有兼容的 NVIDIA 独显？强烈推荐最后加装 GPU
+
+先用 CPU 跑通一条录音，再单独装 GPU 环境。不要覆盖 CPU 环境。以下示例用同版本的 PyTorch 与 torchaudio（CUDA 12.6）；先用 `nvidia-smi` 确认系统能识别 NVIDIA 显卡和驱动，驱动需支持所选 CUDA 版本。其他配置参照 [PyTorch 官方安装说明](https://pytorch.org/get-started/locally/)。
+
+```powershell
+nvidia-smi
+python -m venv asr-venv-gpu
+.\asr-venv-gpu\Scripts\python.exe -m pip install --upgrade pip
+.\asr-venv-gpu\Scripts\python.exe -m pip install --index-url https://download.pytorch.org/whl/cu126 "torch==2.11.0+cu126" "torchaudio==2.11.0+cu126"
+.\asr-venv-gpu\Scripts\python.exe -m pip install -r requirements\asr-common.txt imageio-ffmpeg
+.\asr-venv-gpu\Scripts\python.exe -c "from funasr import AutoModel; import torch; print(torch.ones(1, device='cuda').device)"
+```
+
+最后一行应显示 `cuda:0`。这只验证依赖和显卡可用，还要把 `executables.funasr_python` 改为 `asr-venv-gpu\\Scripts\\python.exe`（JSON 内反斜杠要写两次），用同一段短录音重新试跑、核对文字稿与耗时。验证失败就改回 `asr-venv\\Scripts\\python.exe`。没有兼容的 NVIDIA 显卡就继续用 CPU；不套用 Mac 的线程配置。

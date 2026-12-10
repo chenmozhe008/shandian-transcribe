@@ -128,6 +128,8 @@ def run_command(
         "env": env,
         "capture_output": True,
         "text": True,
+        "encoding": "utf-8",
+        "errors": "replace",
         "timeout": timeout,
     }
     if os.name == "nt":
@@ -314,6 +316,9 @@ def _notification_markdown(
     transcript_url: str = "",
     error: str = "",
 ) -> str:
+    if error and (transcript_url or local_path):
+        transcript = f"[打开文字稿]({transcript_url})" if transcript_url else f"本机文字稿：`{local_path}`"
+        return f"**文字稿已保存，后续步骤未完成：{title}**\n\n{transcript}\n\n{error[:300]}"
     if error:
         return (
             f"**录音处理失败：{title}**\n\n"
@@ -386,7 +391,9 @@ def _send_webhook_notification(
         if error:
             header = {"template": "red",
                       "title": {"tag": "plain_text", "content": "⚠️ 录音处理失败"}}
-            lines = [f"**{title}**", "", error[:300]]
+            transcript_url = document_url_from_result(config, transcript_doc_result)
+            lines = [_notification_markdown(title=title, local_path=local_path,
+                                            transcript_url=transcript_url, error=error)]
             actions: list[dict[str, Any]] = []
         else:
             header = {"template": "green",
