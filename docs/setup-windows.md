@@ -87,9 +87,9 @@ Get-Content logs\run.err.log -Tail 50
 双击 `windows\remove_scheduled_task.bat`，移除任务计划。录音、文字稿和纪要文件可继续在原位置查看。
 
 
-## 有兼容的 NVIDIA 独显？强烈推荐最后加装 GPU
+## Windows NVIDIA GPU
 
-先用 CPU 跑通一条录音，再单独装 GPU 环境。不要覆盖 CPU 环境。以下示例用同版本的 PyTorch 与 torchaudio（CUDA 12.6）；先用 `nvidia-smi` 确认系统能识别 NVIDIA 显卡和驱动，驱动需支持所选 CUDA 版本。其他配置参照 [PyTorch 官方安装说明](https://pytorch.org/get-started/locally/)。
+有兼容的 NVIDIA 独显，推荐开启 GPU 加速。先用 CPU 跑通一条录音，再单独装 GPU 环境。不要覆盖 CPU 环境。以下示例用同版本的 PyTorch 与 torchaudio（CUDA 12.6）；先用 `nvidia-smi` 确认系统能识别 NVIDIA 显卡和驱动，驱动需支持所选 CUDA 版本。其他配置参照 [PyTorch 官方安装说明](https://pytorch.org/get-started/locally/)。
 
 ```powershell
 nvidia-smi

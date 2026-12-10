@@ -6,7 +6,7 @@
 
 Shandian Transcribe is an open-source recording workflow for macOS and Windows. Drop audio from a phone or computer into a Feishu/Lark Drive folder. The processing computer transcribes it locally, then saves the time-stamped transcript and optional notes to separate documents when Feishu/Lark output is configured.
 
-[Install with an agent (recommended)](#quick-install) · [Manual setup](#manual-setup) · [How to use](#how-to-use) · [Sample output](#sample-output) · [Project website](https://chenmozhe008.github.io/shandian-transcribe/)
+[Install with an agent (recommended)](#quick-install) · [Manual setup](#manual-setup) · [Windows NVIDIA acceleration](docs/setup-windows.md#windows-nvidia-gpu) · [How to use](#how-to-use) · [Sample output](#sample-output) · [Project website](https://chenmozhe008.github.io/shandian-transcribe/)
 
 ![Shandian Transcribe product poster showing free local transcription and optional API or local AI notes](docs/assets/shandian-transcribe-poster.jpg)
 
@@ -34,7 +34,7 @@ Copy this into Codex, Claude Code, Cursor, or another agent with a local termina
 ```text
 Install Shandian Transcribe on this computer: https://github.com/chenmozhe008/shandian-transcribe
 Detect my OS and follow AGENTS.md and the platform guide. Start in Transcript only mode.
-Tell me when I need to authorize Feishu/Lark. Once setup is complete, enable background processing and show me where to upload recordings and find transcripts.
+Tell me when to authorize Feishu/Lark. After authorization, use the setup wizard to prepare the inbox, results folder, and quick guide. Run a short test before enabling background processing. On Windows with a compatible NVIDIA GPU, set up GPU acceleration in a separate environment after the CPU test succeeds.
 ```
 
 ### Manual setup
@@ -42,6 +42,8 @@ Tell me when I need to authorize Feishu/Lark. Once setup is complete, enable bac
 [macOS installation](docs/setup-macos.md) · [Windows 10/11 installation](docs/setup-windows.md) · [Download the current source ZIP](https://github.com/chenmozhe008/shandian-transcribe/archive/refs/heads/master.zip)
 
 The platform guides cover dependencies, authorization, and the setup wizard. They work with a Git clone or an extracted source ZIP. [Historical source releases](https://github.com/chenmozhe008/shandian-transcribe/releases)
+
+On Windows, first verify one short recording with CPU transcription. If you have a compatible NVIDIA GPU, [enable acceleration](docs/setup-windows.md#windows-nvidia-gpu) in a separate environment and keep the CPU environment for fallback.
 
 ## How to use
 

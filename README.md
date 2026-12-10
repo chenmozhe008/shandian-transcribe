@@ -6,7 +6,7 @@
 
 闪电录音转写（Shandian Transcribe）是一款开源的本地录音转文字与自动会议纪要工具。录音上传后，由 Mac 或 Windows 在本机转写成带时间戳、可区分说话人的文字稿。智能纪要可配置 **DeepSeek 等 API**，也可用 **Ollama 本地模型**生成草稿。
 
-[**让 Agent 帮你安装（推荐）**](#快速安装) · [手动安装](#手动安装) · [怎么用](#怎么用) · [查看成品](#输出示例) · [项目官网](https://chenmozhe008.github.io/shandian-transcribe/)
+[**让 Agent 帮你安装（推荐）**](#快速安装) · [手动安装](#手动安装) · [Windows 显卡加速](docs/setup-windows.md#windows-nvidia-gpu) · [怎么用](#怎么用) · [查看成品](#输出示例) · [项目官网](https://chenmozhe008.github.io/shandian-transcribe/)
 
 ![闪电录音转写产品海报，电脑本地转写免费，智能纪要可接 API 或本地模型](docs/assets/shandian-transcribe-poster.jpg)
 
@@ -48,14 +48,14 @@ iPhone 语音备忘录、Android 录音机、电脑本地音频，以及从微�
 请帮我在这台电脑上安装「闪电录音转写」。
 仓库：https://github.com/chenmozhe008/shandian-transcribe
 请识别我是用 macOS 还是 Windows，按仓库的 AGENTS.md 和对应系统手册安装并运行配置向导。
-先配置「只转写」。飞书授权需要我操作时，请告诉我去哪确认。
-装好后请开启后台处理，并告诉我录音传到哪里、文字稿在哪里看。
+先配置「只转写」，用 CPU 试跑一条短录音。飞书授权需要我操作时，请告诉我去哪确认。授权后请用向导准备收件箱、结果目录和使用说明。
+试跑成功后再开启后台处理，告诉我上传和出稿的位置。如果是有兼容 NVIDIA 独显的 Windows，最后按 Windows 手册加装独立 GPU 环境并试跑，保留 CPU 环境。
 ```
 
 ### 手动安装
 
 - **macOS**：[安装手册](docs/setup-macos.md)涵盖 Homebrew、转写依赖、飞书授权和后台任务。
-- **Windows 10/11**：[安装手册](docs/setup-windows.md)涵盖 Python、Node.js、转写依赖、飞书授权和任务计划。
+- **Windows 10/11**：[安装手册](docs/setup-windows.md)。先用 CPU 跑通一条短录音；有兼容的 NVIDIA 独显，推荐再装[显卡加速](docs/setup-windows.md#windows-nvidia-gpu)，保留 CPU 环境以便切回。
 
 两种方式均从主分支获取源码，支持 Git 克隆或[下载源码 ZIP](https://github.com/chenmozhe008/shandian-transcribe/archive/refs/heads/master.zip)后解压。ZIP 用户从手册的依赖安装步骤继续。[历史源码版本](https://github.com/chenmozhe008/shandian-transcribe/releases)
 

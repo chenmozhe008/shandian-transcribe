@@ -3,7 +3,7 @@ layout: default
 title: 闪电录音转写常见问题
 description: 了解飞书录音上传、macOS 和 Windows 安装、转写用时、说话人区分以及 Ollama 和 API 纪要。
 permalink: /faq/
-last_modified_at: 2026-11-28
+last_modified_at: 2026-12-10
 ---
 
 ## 安装与使用
@@ -13,6 +13,10 @@ last_modified_at: 2026-11-28
 一台运行 macOS 13+ 或 64 位 Windows 10/11 的处理电脑，以及有权限访问飞书收件箱的账号。手机用来录音和上传。有能操作本机终端的 Agent 时，推荐把安装指令交给它。
 
 [Agent 安装](https://chenmozhe008.github.io/shandian-transcribe/#快速安装) · [macOS 安装](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-macos.md) · [Windows 安装](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-windows.md)
+
+### Windows 能用 NVIDIA 显卡加速吗？
+
+可以。先用 CPU 跑通一条短录音，再按[显卡加速指南](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-windows.md#windows-nvidia-gpu)安装独立环境，确认 CUDA 可用并用同一段录音比较。如果试跑不通过，切回原来的 CPU 环境。
 
 ### iPhone、Android 和电脑怎么上传？
 

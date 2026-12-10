@@ -4,12 +4,13 @@ title: 闪电录音转写
 description: 电脑本地转写免费。手机或电脑上传，文字稿与可选智能纪要自动归档到飞书。
 image: /assets/shandian-transcribe-poster.jpg
 permalink: /
-last_modified_at: 2026-11-28
+last_modified_at: 2026-12-10
 ---
 
 <div class="product-actions">
   <a href="#快速安装">Agent 帮你安装（推荐）</a>
   <a href="#手动安装">手动安装</a>
+  <a href="https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-windows.md#windows-nvidia-gpu">Windows 显卡加速</a>
   <a href="#怎么用">怎么用</a>
   <a href="#输出示例">查看成品</a>
 </div>
@@ -54,8 +55,8 @@ iPhone 语音备忘录、Android 录音机、电脑音频，以及从微信或�
 请帮我在这台电脑上安装「闪电录音转写」。
 仓库：https://github.com/chenmozhe008/shandian-transcribe
 请识别我是用 macOS 还是 Windows，按仓库的 AGENTS.md 和对应系统手册安装并运行配置向导。
-先配置「只转写」。飞书授权需要我操作时，请告诉我去哪确认。
-装好后请开启后台处理，并告诉我录音传到哪里、文字稿在哪里看。
+先配置「只转写」。飞书授权需要我操作时，请告诉我去哪确认。授权后请用向导准备收件箱、结果目录和使用说明。
+先用 CPU 试跑短录音，成功后再开启后台处理，并告诉我上传和出稿的位置。有兼容 NVIDIA 独显的 Windows，最后加装独立 GPU 环境并试跑。
 ```
 
 ### 手动安装
@@ -63,6 +64,8 @@ iPhone 语音备忘录、Android 录音机、电脑音频，以及从微信或�
 [macOS 安装手册](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-macos.md) · [Windows 10/11 安装手册](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-windows.md)
 
 两份手册都包括安装依赖、授权飞书、配置向导和开启后台任务。可以用 Git 克隆，也可以[下载源码 ZIP](https://github.com/chenmozhe008/shandian-transcribe/archive/refs/heads/master.zip)解压后按手册配置。
+
+首次授权后，向导可在本人飞书云盘创建收件箱、结果文件夹，并放入简明使用说明。Windows 先用 CPU 试录；有兼容的 NVIDIA 独显，推荐再装[显卡加速](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-windows.md#windows-nvidia-gpu)。没有兼容显卡可直接用 CPU。
 
 ## 怎么用
 
