@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 from datetime import datetime
 from pathlib import Path
@@ -26,6 +27,7 @@ from common import (
     resolve_path,
     update_status,
 )
+from document_format import render_transcript_markdown
 from glossary import apply_replacements, load_glossary
 from minutes import generate_minutes
 from pull_inbox import pull
@@ -51,70 +53,96 @@ def task_dirs(config: dict[str, Any]) -> list[Path]:
     return sorted(p for p in root.iterdir() if p.is_dir() and (p / "manifest.json").is_file())
 
 
-def render_transcript_markdown(title: str, transcript: str) -> str:
-    return f"# {title} 文字稿\n\n{transcript.strip()}\n"
-
-
 def append_transcript_link(minutes: str, transcript_url: str) -> str:
     if not transcript_url:
         return minutes
     return f"{minutes.rstrip()}\n\n---\n\n## 完整文字稿\n\n[打开文字稿]({transcript_url})\n"
 
 
+def _portable_file_title(title: str) -> str:
+    return re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", title).strip(" .")[:100].rstrip(" .") or "录音"
+
+
+def publish_transcript(
+    task_dir: Path, config: dict[str, Any], title: str, day: str, folder_token: str,
+) -> tuple[Path, dict[str, Any]]:
+    """Save/import the transcript independently; preserve the current pipeline state."""
+    status = read_status(task_dir)
+    cached_path = status.get("local_transcript_output")
+    output_dir = resolve_path(config.get("output_dir", "output/minutes"))
+    local_path = Path(cached_path) if cached_path else (
+        output_dir / f"{day} {_portable_file_title(title)} - 文字稿.md"
+    )
+    doc_path = task_dir / "transcript.md"
+    if not local_path.is_file() or not doc_path.is_file():
+        transcript, _ = apply_replacements(
+            (task_dir / "transcript.txt").read_text(encoding="utf-8"), load_glossary(config),
+        )
+        doc_path.write_text(render_transcript_markdown(title, transcript, day=day), encoding="utf-8")
+        local_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(doc_path, local_path)
+    result: dict[str, Any] = {"data": status.get("feishu_transcript_import") or {}}
+    updates: dict[str, Any] = {}
+    if cached_path != str(local_path):
+        updates["local_transcript_output"] = str(local_path)
+    if updates:
+        update_status(task_dir, status.get("status", "transcript_ready"), status.get("message", ""), **updates)
+    if folder_token and not result["data"]:
+        result = import_markdown_as_docx(config, doc_path, f"{day} 文字稿：{title}", folder_token)
+        if not result.get("data"):
+            raise RuntimeError("飞书未返回文字稿的发布信息。")
+        update_status(task_dir, status.get("status", "transcript_ready"), status.get("message", ""),
+                      feishu_transcript_import=result["data"], transcript_publish_error=None)
+    return local_path, result
+
+
+def preserve_transcript_on_minutes_failure(task_dir: Path, config: dict[str, Any]) -> None:
+    """Let users see the words even when summary generation fails or is paused."""
+    status = read_status(task_dir)
+    if not (task_dir / "transcript.txt").is_file():
+        return
+    manifest = json.loads((task_dir / "manifest.json").read_text(encoding="utf-8"))
+    title = str(status.get("display_title") or manifest["title"])
+    try:
+        publish_transcript(task_dir, config, title, datetime.now().strftime("%Y-%m-%d"),
+                           configured_folder(config, "output"))
+    except Exception as exc:
+        error = str(exc)[:300]
+        if error != status.get("transcript_publish_error"):
+            update_status(task_dir, "minutes_failed", status.get("message", ""), transcript_publish_error=error)
+            log(f"文字稿暂未成功发布：{error}")
+
+
 def publish_task(task_dir: Path, config: dict[str, Any]) -> bool:
     manifest = json.loads((task_dir / "manifest.json").read_text(encoding="utf-8"))
     minutes_path = task_dir / "minutes.md"
-    transcript_path = task_dir / "transcript.txt"
     status = read_status(task_dir)
     publish_minutes = not status.get("summary_skipped", not config.get("summary_enabled", True))
     title = str(status.get("display_title") or manifest["title"])
     day = datetime.now().strftime("%Y-%m-%d")
-    transcript_doc_path = task_dir / "transcript.md"
-    transcript_text, _ = apply_replacements(
-        transcript_path.read_text(encoding="utf-8"),
-        load_glossary(config),
-    )
-    transcript_doc_path.write_text(
-        render_transcript_markdown(title, transcript_text),
-        encoding="utf-8",
-    )
-
-    # 1) 本地 Markdown 输出（必出）：纪要与文字稿分开，便于用户独立打开。
     output_dir = resolve_path(config.get("output_dir", "output/minutes"))
-    output_dir.mkdir(parents=True, exist_ok=True)
-    local_path = output_dir / f"{day} {title} - 智能纪要.md"
-    local_transcript_path = output_dir / f"{day} {title} - 文字稿.md"
-    if publish_minutes:
-        shutil.copyfile(minutes_path, local_path)
-    shutil.copyfile(transcript_doc_path, local_transcript_path)
-    primary_path = local_path if publish_minutes else local_transcript_path
-
-    # 2) 飞书在线文档（可选）：先发文字稿，纪要再反链到它；每一步都记状态，重试不重复建稿。
+    local_path = output_dir / f"{day} {_portable_file_title(title)} - 智能纪要.md"
     folder_token = configured_folder(config, "output")
-    transcript_result: dict[str, Any] = {"data": status.get("feishu_transcript_import", {})}
     doc_result: dict[str, Any] = {"data": status.get("feishu_import", {})}
-    if folder_token:
-        try:
-            if not status.get("feishu_transcript_import"):
-                transcript_result = import_markdown_as_docx(
-                    config, transcript_doc_path, f"{day} 文字稿：{title}", folder_token,
-                )
-                message = "文字稿已发布，正在发布智能纪要。" if publish_minutes else "文字稿已发布。"
-                update_status(task_dir, "minutes_ready", message,
-                              feishu_transcript_import=transcript_result.get("data", {}))
-            transcript_url = document_url_from_result(config, transcript_result)
-            if publish_minutes and not status.get("feishu_import"):
-                minutes_publish_path = task_dir / "minutes-publish.md"
-                minutes_publish_path.write_text(
-                    append_transcript_link(minutes_path.read_text(encoding="utf-8"), transcript_url),
-                    encoding="utf-8",
-                )
-                doc_result = import_markdown_as_docx(
-                    config, minutes_publish_path, f"{day} 智能纪要：{title}", folder_token,
-                )
-        except Exception as exc:
-            update_status(task_dir, "publish_failed", f"飞书文档导入失败：{exc}"[:300])
-            return False
+    try:
+        if publish_minutes:
+            output_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(minutes_path, local_path)
+        local_transcript_path, transcript_result = publish_transcript(task_dir, config, title, day, folder_token)
+        primary_path = local_path if publish_minutes else local_transcript_path
+        transcript_url = document_url_from_result(config, transcript_result)
+        if folder_token and publish_minutes and not status.get("feishu_import"):
+            minutes_publish_path = task_dir / "minutes-publish.md"
+            minutes_publish_path.write_text(
+                append_transcript_link(minutes_path.read_text(encoding="utf-8"), transcript_url),
+                encoding="utf-8",
+            )
+            doc_result = import_markdown_as_docx(
+                config, minutes_publish_path, f"{day} 智能纪要：{title}", folder_token,
+            )
+    except Exception as exc:
+        update_status(task_dir, "publish_failed", f"保存或发布失败：{exc}"[:300])
+        return False
 
     outputs = f"{local_path.name} / {local_transcript_path.name}" if publish_minutes else local_transcript_path.name
     log(f"完成：{title} -> {outputs}")
@@ -156,6 +184,8 @@ def notify_failure(task_dir: Path, config: dict[str, Any]) -> None:
         title = task_dir.name
     notified = notify_feishu(
         config, title=title,
+        local_path=str(status.get("local_transcript_output") or ""),
+        transcript_doc_result={"data": status.get("feishu_transcript_import") or {}},
         error=str(status.get("error") or status.get("message") or "处理失败"),
     )
     if notified:
@@ -199,6 +229,8 @@ def run_once(config: dict[str, Any]) -> None:
             continue
         stage = RESUMABLE.get(str(status.get("status", "pending")))
         if stage is None or status.get("retryable") is False:
+            if status.get("status") == "minutes_failed":
+                preserve_transcript_on_minutes_failure(task_dir, config)
             continue
         if stage == "transcribe":
             if not transcribe_task(task_dir, config):
@@ -207,6 +239,7 @@ def run_once(config: dict[str, Any]) -> None:
             stage = "minutes"
         if stage == "minutes":
             if not generate_minutes(task_dir, config):
+                preserve_transcript_on_minutes_failure(task_dir, config)
                 notify_failure(task_dir, config)
                 continue
             stage = "publish"
@@ -225,22 +258,36 @@ def _lock_pid(lock_path: Path) -> int:
         return 0
 
 
+def _windows_pid_is_running(pid: int, kernel32: Any, get_last_error: Any) -> bool:
+    # A handle can still be opened after exit. A zero-time wait distinguishes an
+    # exited process object from an active one, even when it returned code 259.
+    from ctypes import wintypes
+
+    kernel32.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+    kernel32.OpenProcess.restype = wintypes.HANDLE
+    kernel32.WaitForSingleObject.argtypes = (wintypes.HANDLE, wintypes.DWORD)
+    kernel32.WaitForSingleObject.restype = wintypes.DWORD
+    kernel32.CloseHandle.argtypes = (wintypes.HANDLE,)
+    kernel32.CloseHandle.restype = wintypes.BOOL
+    handle = kernel32.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE
+    if not handle:
+        return get_last_error() != 87  # ERROR_INVALID_PARAMETER: PID no longer exists
+    try:
+        return kernel32.WaitForSingleObject(handle, 0) != 0  # WAIT_OBJECT_0: exited
+    finally:
+        kernel32.CloseHandle(handle)
+
+
 def _pid_is_running(pid: int) -> bool:
-    if pid <= 0:
+    if not 0 < pid <= 0xFFFFFFFF:
         return False
     if pid == os.getpid():
         return True
     if os.name == "nt":
-        try:
-            import ctypes
+        import ctypes
 
-            handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
-            if not handle:
-                return False
-            ctypes.windll.kernel32.CloseHandle(handle)
-            return True
-        except Exception:
-            return False
+        return _windows_pid_is_running(pid, ctypes.WinDLL("kernel32", use_last_error=True),
+                                       ctypes.get_last_error)
     try:
         os.kill(pid, 0)
     except ProcessLookupError:

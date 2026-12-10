@@ -36,7 +36,7 @@ TESTED_ASR_BASELINE = {
     "funasr": "1.3.10",
     "modelscope": "1.37.1",
 }
-ASR_VERSION_PACKAGES = ("funasr", "modelscope", "torch")
+ASR_VERSION_PACKAGES = ("funasr", "modelscope", "torch", "torchaudio")
 
 
 def check(label: str, ok: bool, hint: str = "") -> bool:
@@ -94,6 +94,13 @@ def read_asr_versions(python: str) -> dict[str, str]:
     if not isinstance(payload, dict):
         return {}
     return {str(name).lower(): str(version) for name, version in payload.items() if version}
+
+
+def check_funasr_import(python: str) -> bool:
+    try:
+        return run_quiet([python, "-c", "from funasr import AutoModel"], timeout=60).returncode == 0
+    except (subprocess.SubprocessError, OSError):
+        return False
 
 
 def asr_baseline_matches(versions: dict[str, str]) -> bool:
@@ -229,7 +236,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{OK} ffprobe 已安装")
     else:
         warn(
-            "ffprobe 未安装（不影响转写，只会跳过精确时长预检）",
+            "ffprobe 未安装（不影响转写，时长预检和处理速度统计可能不可用）",
             False,
             "macOS 可 brew install ffmpeg；Windows 可留空或安装完整 ffmpeg 包。",
         )
@@ -238,6 +245,10 @@ def main(argv: list[str] | None = None) -> int:
     funasr_py = str(config.get("executables", {}).get("funasr_python", "")) or "python3"
     asr_versions = read_asr_versions(funasr_py)
     funasr_ok = bool(asr_versions.get("funasr"))
+    if funasr_ok and os.name == "nt":
+        funasr_ok = check_funasr_import(funasr_py)
+        warn("FunASR 和音频依赖可以加载", funasr_ok,
+             "用 Windows 安装手册的依赖清单重新建环境；torch 与 torchaudio 请一起安装。")
     whisper_bin = str(config.get("executables", {}).get("whisper_cpp", ""))
     whisper_ok = bool(
         (whisper_bin and Path(whisper_bin).expanduser().is_file())

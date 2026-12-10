@@ -23,7 +23,7 @@ from local_summary import local_model, summarize_locally, summary_mode
 from metrics import mark_stage_started, record_stage_finished
 
 PROMPT_TEMPLATE = """你是中文会议纪要助手，请严格对标飞书妙记「智能纪要」的风格，但保持开源版轻量、可读。
-只能根据输入内容总结，不要编造人物、日期、金额、链接、待办。
+只能根据输入内容总结，不要编造人物、日期、金额、链接、待办。以下标为可选的章节没有内容就整节略过，不要写「无」。
 
 {speaker_policy}
 
@@ -34,34 +34,34 @@ PROMPT_TEMPLATE = """你是中文会议纪要助手，请严格对标飞书妙�
 
 # {{一句话内容标题}}
 
-## 智能纪要
-一段总览，概括整段录音围绕哪些事情展开，自然收束于「内容如下：」。
+## 总结
+直接交代讨论主题和关键结果，不用固定套话。
 
 ## 主题大纲
 - **一级主题**
   - **子主题**：说明这一组内容。
     - 具体事实。保留原文里的数字、人名、机构、时间、专有名词和做法。
 - **后续工作计划**
-  - 只列录音结束后仍需要继续推进的事情；没有就写「无」。
+  - 只列录音结束后仍需要继续推进的事情；没有就省略这一项。
 
 ## 待办
 - [ ] 只列明确行动项，尽量写清负责人/对象/完成标准。
-- 没有明确行动项就写「无」。
+- 可选；没有明确行动项就省略。没有明确负责人或期限时，不猜测。
 
 ## 智能章节
-按时间切 2-8 个章节。每章格式：
+可选；只有原稿有时间戳时才写。使用原稿中已有的时间点，不编造时间或跳转链接。不为短录音硬凑数量。每章格式：
 ### [00:00:00] 章节标题
 本章节用 2-4 句自然语言说明讨论了什么、结论是什么。
 
 ## 关键决策
-没有明确决策就写「无」。有则按：
+可选；只有明确决策才写。有则按：
 - **决策**：
 - **背景问题**：
 - **讨论方案**：
 - **决策依据**：
 
 ## 金句时刻
-无有信息量原话就写「无」。有则引用 1-3 句原话，并用一句话点评价值。
+可选；原稿有值得保留的表述才写，用引用块逐字引用，不润色，不拼接。
 
 写作规则：
 1. 标题是 8-20 字名词短语，必须从内容归纳，不要照抄「录音-时间」「测试录音」这类默认文件名，不要带日期。
@@ -232,6 +232,35 @@ def ensure_h1(markdown: str, title: str) -> str:
     return f"# {title}\n\n{stripped}"
 
 
+_OPTIONAL_MINUTES_SECTIONS = {"待办", "智能章节", "关键决策", "金句时刻"}
+_EMPTY_SECTION_LINE = re.compile(
+    r"^(?:[-*+]\s+)?(?:\[[ xX]\]\s+)?(?:无|暂无|无明确待办|无明确决策|"
+    r"无明确行动项|不适用)[。.!！]?$"
+)
+
+
+def omit_empty_summary_sections(markdown: str) -> str:
+    """Strip only empty known sections; leave custom headings/content intact."""
+    lines = markdown.splitlines(keepends=True)
+    sections: list[tuple[int, str]] = []
+    in_fence = False
+    for i, line in enumerate(lines):
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+        if not in_fence:
+            heading = re.match(r"^##[ \t]+(.+?)\s*$", line)
+            if heading:
+                sections.append((i, heading[1]))
+    end = len(lines)
+    for start, name in reversed(sections):
+        if name in _OPTIONAL_MINUTES_SECTIONS:
+            body = (line.strip() for line in lines[start + 1:end])
+            if all(not line or _EMPTY_SECTION_LINE.fullmatch(line) for line in body):
+                del lines[start:end]
+        end = start
+    return "".join(lines).rstrip() + "\n"
+
+
 class SummaryTruncatedError(RuntimeError):
     """The provider ran out of output budget before completing the notes."""
 
@@ -329,7 +358,7 @@ def generate_minutes(task_dir: Path, config: dict[str, Any]) -> bool:
         atomic_write_json(task_dir / "manifest.json", manifest)
     summary = ensure_h1(summary, generated_title)
     summary = suppress_single_speaker_labels(summary, transcript)
-    summary = neutralize_summary_speaker_numbers(summary)
+    summary = omit_empty_summary_sections(neutralize_summary_speaker_numbers(summary))
     if mode == "ollama":
         heading, _, body = summary.partition("\n")
         summary = (

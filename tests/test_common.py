@@ -13,6 +13,14 @@ import common  # noqa: E402
 
 
 class CommonTests(unittest.TestCase):
+    def test_child_utf8_survives_non_utf8_locale(self) -> None:
+        payload = b'{"name":"' + "录音收件箱".encode() + b'"}\n'
+        reply = common.run_command(
+            [sys.executable, "-c", f"import sys; sys.stdout.buffer.write({payload!r})"],
+            extra_env={"PYTHONIOENCODING": "cp936"},
+        )
+        self.assertIn("录音收件箱", reply.stdout)
+
     def test_folder_link_is_converted_to_token(self) -> None:
         self.assertEqual(
             common.folder_token_from("https://example.feishu.cn/drive/folder/FldbExample?from=home"),
@@ -55,6 +63,15 @@ class CommonTests(unittest.TestCase):
         self.assertIn("打开文字稿", markdown)
         self.assertIn("https://example.feishu.cn/docx/demo", markdown)
         self.assertIn("https://example.feishu.cn/docx/transcript", markdown)
+
+    def test_partial_failure_notification_links_saved_transcript(self) -> None:
+        notice = common._notification_markdown(
+            title="短会", error="纪要截断",
+            transcript_url="https://example.feishu.cn/docx/transcript",
+        )
+        self.assertIn("文字稿已保存", notice)
+        self.assertIn("[打开文字稿](https://example.feishu.cn/docx/transcript)", notice)
+        self.assertNotIn("录音处理已完成", notice)
 
     def test_legacy_webhook_config_remains_supported(self) -> None:
         config = {"feishu_notify_webhook": "https://example.invalid/hook"}

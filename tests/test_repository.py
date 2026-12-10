@@ -12,13 +12,14 @@ ROOT = Path(__file__).resolve().parents[1]
 class RepositoryTests(unittest.TestCase):
     def tracked_files(self) -> list[Path]:
         result = subprocess.run(
-            ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
+            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
             cwd=ROOT,
             capture_output=True,
             text=True,
+            encoding="utf-8",
             check=True,
         )
-        return [ROOT / line for line in result.stdout.splitlines() if line]
+        return [ROOT / line for line in result.stdout.split("\0") if line]
 
     def test_relative_markdown_links_exist(self) -> None:
         pattern = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
@@ -67,7 +68,12 @@ class RepositoryTests(unittest.TestCase):
             text = (ROOT / "requirements" / platform_file).read_text(encoding="utf-8")
             self.assertIn("-r asr-common.txt", text)
             self.assertIn("torch", text)
-            self.assertNotIn("torchaudio", text)
+            if platform_file == "asr-windows.txt":
+                torch = re.search(r"^torch==(\S+)$", text, re.M)
+                audio = re.search(r"^torchaudio==(\S+)$", text, re.M)
+                self.assertIsNotNone(torch)
+                self.assertIsNotNone(audio)
+                self.assertEqual(torch.group(1), audio.group(1))
 
         macos = (ROOT / "docs" / "setup-macos.md").read_text(encoding="utf-8")
         windows = (ROOT / "docs" / "setup-windows.md").read_text(encoding="utf-8")

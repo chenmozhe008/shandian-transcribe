@@ -43,9 +43,8 @@ def mark_stage_started(task_dir: Path, stage: str) -> None:
     try:
         status = _read_status(task_dir)
         key = f"{stage}_started_at"
-        if not status.get(key):
-            status[key] = now_iso()
-            _write_status(task_dir, status)
+        status[key] = now_iso()
+        _write_status(task_dir, status)
     except Exception:
         return
 
