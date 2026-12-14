@@ -24,6 +24,16 @@
 
 模型名称和价格会变化。仓库当前默认使用 `deepseek-flash`，升级时先核对官方文档。
 
+## 思考模式与输出上限（DeepSeek）
+
+`deepseek-flash` 服务端默认开启高强度思考，思考过程与纪要正文会共用 `summary_max_tokens`。为兼顾纪要结构化质量、速度与成本，本项目对 DeepSeek 模型默认设置：
+
+- `summary_thinking`：默认 `"enabled"`；如果追求最快速度和最低费用，可在 `config.json` 中改为 `"disabled"`。
+- `summary_reasoning_effort`：默认 `"low"`（常规会议够用且比默认 `high` 省费提速）；特别长或复杂的多人会议可改为 `"high"`。
+- `summary_max_tokens`：默认 `16000`（上限不会额外计费，可避免思考链吃光额度导致截断）。
+
+> 注：本项目的语音转写仍默认走本地 FunASR（免费、不限时长、带说话人分离与时间戳）；DeepSeek 独立 ASR API 虽然单价低，但单文件限制 120 秒 / 8 MiB 且不含说话人分离，不适合直接整段替代长会议本地转写。
+
 ## Key 存在哪里？
 
 向导把 Key 写进项目根目录 `.env`：
@@ -74,7 +84,7 @@ Key 仍然只写进 `.env`，不要直接写进 `config.json`。
 | 402 | 余额不足 | 到开放平台检查余额 |
 | 429 | 请求过快或受限 | 稍后重试，避免同时提交大量录音 |
 | 500 / 503 | 服务端异常或过载 | 后台会重试，稍后再看 |
-| API 纪要未写完 | 达到生成上限或模型上下文限制 | 默认上限为 7,000 token。确认服务商支持后，可在 `config.json` 中调高 `summary_max_tokens`。如果输入超出模型上下文，将录音拆成较短的文件。 |
+| API 纪要未写完 | 达到生成上限或模型上下文限制 | 默认上限为 16,000 token（DeepSeek 思考链与正文共用此上限）。确认服务商支持后，可在 `config.json` 中调高 `summary_max_tokens`，或将 `summary_thinking` 设为 `"disabled"`。如果输入超出模型上下文，将录音拆成较短的文件。 |
 
 API 报告截断时，任务会保留 `data/tasks/<任务目录>/transcript.txt`，并停在 `minutes_failed`。调整输出上限后，在项目目录用安装时的虚拟环境 Python 运行下面的命令，将 `任务目录名` 换成日志里显示的实际目录名：
 
