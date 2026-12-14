@@ -272,13 +272,18 @@ def call_llm(prompt: str, config: dict[str, Any]) -> str:
         raise RuntimeError(f"缺少 {key_env}（写在项目根目录 .env 里）")
     base_url = str(config.get("summary_api_base", "https://api.deepseek.com")).rstrip("/")
     model = str(config.get("summary_model", "deepseek-flash"))
-    max_tokens = int(config.get("summary_max_tokens", 7000))
-    body = {
+    max_tokens = int(config.get("summary_max_tokens", 16000))
+    body: dict[str, object] = {
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
         "max_tokens": max_tokens,
         "stream": False,
     }
+    if model.lower().startswith("deepseek"):
+        thinking_type = str(config.get("summary_thinking", "enabled"))
+        body["thinking"] = {"type": thinking_type}
+        if thinking_type != "disabled":
+            body["reasoning_effort"] = str(config.get("summary_reasoning_effort", "low"))
     request = urllib.request.Request(
         f"{base_url}/chat/completions",
         data=json.dumps(body).encode("utf-8"),

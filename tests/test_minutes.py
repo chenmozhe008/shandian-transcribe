@@ -32,7 +32,10 @@ class MinutesTests(unittest.TestCase):
                  patch.object(minutes.urllib.request, "urlopen", side_effect=responses) as request:
                 self.assertFalse(minutes.generate_minutes(task, config))
                 self.assertEqual(request.call_count, 1)
-                self.assertEqual(json.loads(request.call_args.args[0].data)["max_tokens"], 7000)
+                sent_body = json.loads(request.call_args.args[0].data)
+                self.assertEqual(sent_body["max_tokens"], 16000)
+                self.assertEqual(sent_body["thinking"], {"type": "enabled"})
+                self.assertEqual(sent_body["reasoning_effort"], "low")
                 status = read_status(task)
                 self.assertEqual(status["status"], "minutes_failed")
                 self.assertFalse(status["retryable"])
