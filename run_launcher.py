@@ -36,6 +36,8 @@ def _timeout_seconds() -> int:
 
 def _env() -> dict[str, str]:
     env = os.environ.copy()
+    env.setdefault("PYTHONUTF8", "1")
+    env.setdefault("PYTHONIOENCODING", "utf-8")
     node_dir = env.get("RECORDING_INBOX_NODE_DIR", "").strip()
     if node_dir:
         env["PATH"] = node_dir + os.pathsep + env.get("PATH", "")

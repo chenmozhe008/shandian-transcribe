@@ -38,6 +38,13 @@ class SetupCheckTests(unittest.TestCase):
             "modelscope": "1.38.1",
         }))
 
+    def test_windows_python_warning_flags_unsupported_builds(self) -> None:
+        self.assertEqual(setup_check.windows_python_warning((3, 12), "64bit", "Windows"), "")
+        self.assertEqual(setup_check.windows_python_warning((3, 11), "64bit", "Windows"), "")
+        self.assertEqual(setup_check.windows_python_warning((3, 13), "64bit", "Darwin"), "")
+        self.assertIn("3.13", setup_check.windows_python_warning((3, 13), "64bit", "Windows"))
+        self.assertIn("32bit", setup_check.windows_python_warning((3, 12), "32bit", "Windows"))
+
     def test_missing_config_stops_with_one_action(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             original_root = setup_check.ROOT

@@ -12,6 +12,7 @@ import os
 import platform
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -61,10 +62,34 @@ def binary_exists(value: str) -> bool:
 
 
 def run_quiet(command: list[str], *, timeout: int = 30) -> subprocess.CompletedProcess[str]:
-    kwargs = {"capture_output": True, "text": True, "timeout": timeout}
+    kwargs: dict[str, Any] = {
+        "capture_output": True,
+        "text": True,
+        "encoding": "utf-8",
+        "errors": "replace",
+        "timeout": timeout,
+    }
     if os.name == "nt":
         kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     return subprocess.run(command, **kwargs)
+
+
+def windows_python_warning(
+    version_info: tuple[int, int] | None = None,
+    architecture: str | None = None,
+    system_name: str | None = None,
+) -> str:
+    """Warn on unsupported Windows Python builds before users hit wheel build failures."""
+    if (system_name or platform.system()) != "Windows":
+        return ""
+    ver = version_info or (sys.version_info.major, sys.version_info.minor)
+    arch = architecture or platform.architecture()[0]
+    if arch != "64bit" or ver not in {(3, 11), (3, 12)}:
+        return (
+            f"当前为 Windows {arch} Python {ver[0]}.{ver[1]}，"
+            "推荐使用 64 位 Python 3.11 或 3.12（3.13 在 Windows 上缺少部分转写依赖的预编译包）。"
+        )
+    return ""
 
 
 def read_asr_versions(python: str) -> dict[str, str]:
@@ -117,6 +142,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     print("== 闪电录音转写 环境自检 ==\n")
     print(f"系统：{platform.system()} {platform.release()}\n")
+    win_py_warning = windows_python_warning()
+    if win_py_warning:
+        warn("Windows Python 版本与架构符合推荐基线", False, win_py_warning)
     all_ok = True
 
     # 1. 配置文件

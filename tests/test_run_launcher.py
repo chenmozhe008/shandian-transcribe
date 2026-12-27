@@ -25,3 +25,9 @@ class RunLauncherTests(unittest.TestCase):
                     self.assertIn(message, report)
                 else:
                     self.assertEqual(report, "")
+
+    def test_env_forces_utf8_for_scheduler_child(self) -> None:
+        with patch.dict(run_launcher.os.environ, {}, clear=True):
+            env = run_launcher._env()
+        self.assertEqual(env["PYTHONUTF8"], "1")
+        self.assertEqual(env["PYTHONIOENCODING"], "utf-8")

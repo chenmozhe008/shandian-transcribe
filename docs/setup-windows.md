@@ -36,7 +36,7 @@ lark-cli auth login --domain drive,docs --scope "im:message.send_as_user im:mess
 lark-cli auth status --json
 ```
 
-在浏览器或飞书中完成登录确认。如果 CLI 提示尚未配置应用，按 [飞书 CLI 官方初始化说明](https://github.com/larksuite/cli#configure--use) 完成 `lark-cli config init`，再登录。终端找不到命令时，可用 `where.exe lark-cli.cmd` 检查路径。[文件夹和授权详解](setup-feishu-app.md)
+在浏览器或飞书中完成登录确认。如果 CLI 提示尚未配置应用，按 [飞书 CLI 官方初始化说明](https://github.com/larksuite/cli#configure--use) 完成 `lark-cli config init`（生成的授权链接约 1 小时内有效，建议及时点开确认），再登录。终端找不到命令时，可用 `where.exe lark-cli.cmd` 检查路径。[文件夹和授权详解](setup-feishu-app.md)
 
 ## 3. 运行配置向导
 

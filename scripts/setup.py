@@ -132,6 +132,8 @@ def configure_summary(config: dict[str, Any], current_mode: str) -> None:
     print(f"纪要模型：{config.get('summary_model') or 'deepseek-flash'}。其他 API 和纪要模板可稍后配置。")
     load_dotenv()
     if not os.environ.get(key_env):
+        if os.name == "nt":
+            print("提示：Windows 终端如无法用 Ctrl+V 粘贴密钥，可直接回车跳过，稍后用记事本编辑 .env。")
         key = getpass.getpass(f"模型 API Key（写入 {key_env}，可留空）：").strip()
         if any(not char.isprintable() for char in key):
             print("没有保存密钥：输入含控制字符。在 Windows 可用本机编辑器填写 .env。")

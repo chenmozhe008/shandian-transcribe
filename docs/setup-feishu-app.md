@@ -24,7 +24,7 @@ lark-cli auth login --domain drive,docs --scope "im:message.send_as_user im:mess
 lark-cli auth status --json
 ```
 
-在浏览器或飞书中确认账号与操作权限。如果 CLI 提示尚未配置应用，先按照 [飞书 CLI 官方说明](https://github.com/larksuite/cli#configure--use) 运行 `lark-cli config init`。
+在浏览器或飞书中确认账号与操作权限。如果 CLI 提示尚未配置应用，先按照 [飞书 CLI 官方说明](https://github.com/larksuite/cli#configure--use) 运行 `lark-cli config init`（生成的授权链接约 1 小时内有效，建议及时打开确认）。
 
 确认登录账号可访问录音收件箱。如果启用文档回传，还需要能够在结果文件夹中创建文档。启用完成和失败通知时，确认账号获准发送飞书消息。
 
