@@ -29,6 +29,8 @@ class SetupTests(unittest.TestCase):
     def test_ollama_keeps_existing_api_settings_and_skips_key(self) -> None:
         config = {"summary_model": "custom-api-model", "summary_template": "interview"}
         with patch.object(setup_wizard, "_ask", return_value="2"), \
+             patch.object(setup_wizard, "check_local_model", side_effect=RuntimeError("missing")), \
+             patch.object(setup_wizard.shutil, "which", return_value=None), \
              patch.object(setup_wizard.getpass, "getpass") as key:
             setup_wizard.configure_summary(config, "api")
 
@@ -37,6 +39,26 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(config["summary_model"], "custom-api-model")
         self.assertEqual(config["summary_template"], "interview")
         key.assert_not_called()
+
+    def test_prepare_local_model_skips_pull_when_ready(self) -> None:
+        config: dict = {}
+        with patch.object(setup_wizard, "check_local_model", return_value="qwen3:4b-instruct"), \
+             patch.object(setup_wizard.subprocess, "run") as run:
+            setup_wizard.prepare_local_model(config)
+        self.assertEqual(config["ollama_model"], "qwen3:4b-instruct")
+        run.assert_not_called()
+
+    def test_prepare_local_model_pulls_modelscope_mirror_when_selected(self) -> None:
+        config: dict = {}
+        completed = unittest.mock.Mock(returncode=0)
+        with patch.object(setup_wizard, "check_local_model", side_effect=RuntimeError("missing")), \
+             patch.object(setup_wizard.shutil, "which", return_value="/usr/local/bin/ollama"), \
+             patch.object(setup_wizard, "_ask_yes_no", return_value=True), \
+             patch.object(setup_wizard, "_ask", return_value="1"), \
+             patch.object(setup_wizard.subprocess, "run", return_value=completed) as run:
+            setup_wizard.prepare_local_model(config)
+        self.assertEqual(config["ollama_model"], setup_wizard.MODELSCOPE_OLLAMA_MODEL)
+        run.assert_called_once_with(["/usr/local/bin/ollama", "pull", setup_wizard.MODELSCOPE_OLLAMA_MODEL])
 
     def test_existing_executable_config_is_preserved(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

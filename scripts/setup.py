@@ -19,11 +19,12 @@ from common import (
     folder_token_from,
     load_dotenv,
 )
-from local_summary import local_model, summary_mode
+from local_summary import DEFAULT_MODEL, check_local_model, local_model, summary_mode
 from provision_feishu import GUIDE_NAME, ROOT_NAME, ProvisionError, provision
 
 ROOT = Path(__file__).resolve().parents[1]
 MODES = {"1": "transcript", "2": "ollama", "3": "api"}
+MODELSCOPE_OLLAMA_MODEL = "modelscope.cn/Qwen/Qwen3-4B-GGUF"
 
 
 def _usable(value: Any) -> str:
@@ -108,11 +109,67 @@ def write_env_key(key: str, env_name: str = "DEEPSEEK_API_KEY") -> None:
         path.chmod(0o600)
 
 
+def prepare_local_model(config: dict[str, Any]) -> None:
+    """Detect local Ollama and optionally pull the open-source model with a fast CN mirror."""
+    model = local_model(config)
+    config["ollama_model"] = model
+    try:
+        ready = check_local_model(config)
+    except RuntimeError:
+        ready = ""
+    if ready:
+        print(f"✅ 已检测到本机 Ollama 模型：{ready}。")
+        return
+
+    ollama_bin = shutil.which("ollama")
+    if not ollama_bin:
+        print(f"本地纪要默认模型：{model}（约 2.5 GB）。未检测到 Ollama，请先安装并打开 Ollama：")
+        print("  官网下载：https://ollama.com/download")
+        if os.name == "nt":
+            print("  Windows 快捷安装：winget install Ollama.Ollama")
+        else:
+            print("  macOS 快捷安装：brew install --cask ollama")
+        print("安装后运行以下任一条下载模型（国内推荐第一条魔搭加速源）：")
+        print(f"  1. 国内加速：ollama pull {MODELSCOPE_OLLAMA_MODEL}")
+        print(f"  2. 官方源：  ollama pull {DEFAULT_MODEL}")
+        print("（若选魔搭加速源，把 config.json 的 ollama_model 改为对应名称即可，或重跑本向导自动配置。）")
+        print("说明见 docs/setup-local-summary.md。")
+        return
+
+    print("检测到已安装 Ollama，但当前模型尚未下载。")
+    if not _ask_yes_no("现在自动下载开源纪要模型（约 2.5 GB）", True):
+        print(f"可稍后手动下载：ollama pull {MODELSCOPE_OLLAMA_MODEL} 或 ollama pull {model}")
+        return
+
+    target_model = model
+    if model in {DEFAULT_MODEL, MODELSCOPE_OLLAMA_MODEL}:
+        print("选择模型下载源：")
+        print(f"  1. 国内加速源（ModelScope 魔搭：{MODELSCOPE_OLLAMA_MODEL}，国内网络推荐）")
+        print(f"  2. Ollama 官方源（{DEFAULT_MODEL}）")
+        source_default = "1" if model == MODELSCOPE_OLLAMA_MODEL or model == DEFAULT_MODEL else "2"
+        while (source := _ask("下载源", source_default)) not in {"1", "2"}:
+            print("请输入 1 或 2。")
+        target_model = MODELSCOPE_OLLAMA_MODEL if source == "1" else DEFAULT_MODEL
+        config["ollama_model"] = target_model
+
+    print(f"正在下载 {target_model}，请保持 Ollama 处于运行状态...")
+    try:
+        result = subprocess.run([ollama_bin, "pull", target_model])
+    except OSError as exc:
+        print(f"⚠️ 启动 ollama pull 失败：{exc}。请先打开 Ollama 后手动下载。")
+        return
+    if result.returncode == 0:
+        print(f"✅ 模型已下载：{target_model}。")
+    else:
+        print("⚠️ 模型下载未完成。请确认 Ollama 服务已打开，或稍后手动运行：")
+        print(f"   ollama pull {target_model}")
+
+
 def configure_summary(config: dict[str, Any], current_mode: str) -> None:
-    print("\n选择出稿方式，之后可以重新运行向导切换：")
-    print("  1. 只转写（最快开始，无需 API Key）")
-    print("  2. 本地 AI 纪要（Ollama，无需 API Key）")
-    print("  3. API 智能纪要（DeepSeek 或其他兼容服务）")
+    print("\n选择出稿方式，之后随时可以重新运行向导切换：")
+    print("  1. 只转写（最快跑通，无需 API Key）")
+    print("  2. 本地 AI 纪要（开源模型，免 API Key、不花钱；适合 30 分钟以内日常会议草稿）")
+    print("  3. API 智能纪要（DeepSeek 等，几分钱/篇、速度快质量稳；1 小时以上长录音更推荐）")
     default = next((number for number, mode in MODES.items() if mode == current_mode), "1")
     while (choice := _ask("出稿方式", default)) not in MODES:
         print("请输入 1、2 或 3。")
@@ -122,10 +179,7 @@ def configure_summary(config: dict[str, Any], current_mode: str) -> None:
         return
     config["summary_provider"] = mode
     if mode == "ollama":
-        model = local_model(config)
-        config["ollama_model"] = model
-        print(f"本地纪要使用 {model}。首次请打开 Ollama，再运行 ollama pull {model}。")
-        print("安装说明见 docs/setup-local-summary.md。")
+        prepare_local_model(config)
         return
 
     key_env = str(config.get("summary_api_key_env") or "DEEPSEEK_API_KEY")

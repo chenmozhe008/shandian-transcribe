@@ -9,13 +9,19 @@ permalink: /setup-local-summary/
 
 FunASR 负责听音频、识别文字并分配说话人。Ollama 读取已有文字稿，完成主题大纲、摘要、章节和待办的整理。
 
-闪电录音转写有三种出稿方式。想先跑通手机上传和文字稿，向导选 **1 只转写**。想在同一台电脑上生成纪要，选 **2 本地 AI 纪要**。已有云端模型服务则选 **3 API 智能纪要**。
+闪电录音转写有三种出稿方式，随时可通过 `python scripts/setup.py` 切换：
+
+- **1 只转写**：最快跑通手机上传和逐字稿，无需模型 API Key。
+- **2 本地 AI 纪要（开源模型）**：免注册、免 API Key、零调用费、内容留在处理电脑；适合 **30 分钟以内的日常会议草稿**。
+- **3 API 智能纪要（DeepSeek 等）**：单篇几分钱、速度快、结构与准确性更稳；**1 小时以上的长录音，或需要直接发给团队的正式纪要，建议优先选 API**。
 
 ## 首次配置
 
 1. 先按平台指南装好闪电录音转写和转写环境。[macOS](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-macos.md) · [Windows](https://github.com/chenmozhe008/shandian-transcribe/blob/master/docs/setup-windows.md)
-2. [安装并打开 Ollama](https://ollama.com/download)，在终端运行 `ollama pull qwen3:4b-instruct`。这是约 2.5 GB 的本地模型，首次下载需要联网。[Qwen3 4B](https://ollama.com/library/qwen3:4b-instruct)
-3. 回到项目目录运行 `python scripts/setup.py`，贴入飞书文件夹链接，出稿时选 **2 本地 AI 纪要**。向导会保存选项并询问是否运行自检。
+2. [安装并打开 Ollama](https://ollama.com/download)（Windows 也可运行 `winget install Ollama.Ollama`，macOS 可用 `brew install --cask ollama`）。
+3. 回到项目目录运行 `python scripts/setup.py`，出稿方式选 **2 本地 AI 纪要**。向导会自动检测本机 Ollama，并引导一键下载约 2.5 GB 的开源模型（支持**国内魔搭 ModelScope 加速源**与 Ollama 官方源二选一）。如需手动拉取，可任选其一：
+   - 国内加速（推荐）：`ollama pull modelscope.cn/Qwen/Qwen3-4B-GGUF`（对应 `config.json` 的 `ollama_model` 填 `modelscope.cn/Qwen/Qwen3-4B-GGUF`）
+   - 官方源：`ollama pull qwen3:4b-instruct`（[Qwen3 4B](https://ollama.com/library/qwen3:4b-instruct)）
 4. 上传一条 30 秒以上的录音。用 `python scripts/run.py` 手动试跑一次。确认逐字稿和纪要后，按平台指南开启后台任务。以后保持处理电脑和 Ollama 在线，手机录完上传即可。
 
 选择本地模式后无需创建或填写模型 API Key。要关闭 Ollama 自带的云功能，可按 [Ollama 官方说明](https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features) 在服务设置启用本地模式。闪电录音转写只连接本机回环地址，仅选已下载的模型，也会拒绝 Ollama 标为云端的模型。
