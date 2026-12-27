@@ -126,7 +126,7 @@
 
 它比较适合录音量大、妙记额度不够、又希望纪要格式能自己改的人。偶尔只转一两条，直接用妙记反而更省事。
 
-目前仓库有 macOS、Windows 10/11 安装教程，也能让 Codex、Claude Code 或 Cursor 按说明帮忙部署。
+目前仓库有 macOS、Windows 10/11 安装教程，也能让 Codex、Claude Code 或 WorkBuddy 按说明帮忙部署。
 
 GitHub：github.com/chenmozhe008/shandian-transcribe
 ```

@@ -49,7 +49,7 @@ iPhone 语音备忘录、Android 录音机、电脑音频，以及从微信或�
 
 ### 方式一 · 让 Agent 帮你安装（推荐）
 
-把下面这段复制给电脑上的 Codex、Claude Code 或 Cursor。Agent 可以安装依赖、启动配置向导和试跑，飞书扫码与授权由你本人完成。
+把下面这段复制给电脑上的 Codex、Claude Code 或 WorkBuddy。Agent 可以安装依赖、启动配置向导和试跑，飞书扫码与授权由你本人完成。
 
 ```text
 请帮我在这台电脑上安装「闪电录音转写」。

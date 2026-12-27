@@ -42,7 +42,7 @@ iPhone 语音备忘录、Android 录音机、电脑本地音频，以及从微�
 
 ### 方式一 · 让 Agent 帮你安装（推荐）
 
-如果你已经在用 Codex、Claude Code 或 Cursor，把下面这段发给能在处理电脑上运行终端命令的 Agent。飞书扫码和授权由你本人操作。
+如果你已经在用 Codex、Claude Code 或 WorkBuddy，把下面这段发给能在处理电脑上运行终端命令的 Agent。飞书扫码和授权由你本人操作。
 
 ```text
 请帮我在这台电脑上安装「闪电录音转写」。

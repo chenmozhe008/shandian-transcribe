@@ -29,7 +29,7 @@ You need macOS 13 or later, or 64-bit Windows 10/11, and a Feishu/Lark account w
 
 ### Install with a coding agent (recommended)
 
-Copy this into Codex, Claude Code, Cursor, or another agent with a local terminal:
+Copy this into Codex, Claude Code, WorkBuddy, or another agent with a local terminal:
 
 ```text
 Install Shandian Transcribe on this computer: https://github.com/chenmozhe008/shandian-transcribe
